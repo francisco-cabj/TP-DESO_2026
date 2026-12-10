@@ -4,18 +4,25 @@ Trabajo Práctico Integrador de **Desarrollo de Software** (UTN - Facultad Regio
 
 ## Stack Tecnológico
 
-* **Backend (`/api`):** Java 21, Spring Boot, Maven, patrón DAO sobre JDBC/SQL, JUnit 5 y Mockito.
-* **Frontend (`/frontend`):** Next.js (React).
-* **Base de Datos (`/database`):** Motor relacional (PostgreSQL / MySQL — *completar según definición del grupo*).
+- **Backend (`/api`):** Java 21, Spring Boot, Maven, Spring Data JPA / Hibernate (patrón DAO + `DAOFactory`), JUnit 5 y Mockito.
+- **Frontend (`/frontend`):** Next.js (React).
+- **Base de Datos (`/database`):** PostgreSQL.
+
+### Patrones de Diseño Seleccionados
+
+1. **Factory Method:** `DAOFactory` para instanciar y desacoplar los DAOs (`FactorDAO`, `CompetenciaDAO`, `PuestoDAO`, `PreguntaDAO`, etc.).
+2. **Bridge:** Reportes (`ReporteComparativo`, `ReporteOrdenMerito`) separados de su formato de salida.
+3. **State:** Ciclo de vida de `Cuestionario` (`PENDIENTE`, `ACTIVO`, `EN_CURSO`, `COMPLETADO`, `INCOMPLETO`, `SIN_CONTESTAR`).
+4. **Strategy:** Exportación e importación de archivos (`ExportadorCSV`, `ExportadorExcel`, `ImportadorCandidatosCSV`).
 
 ---
 
 ## Estructura del Proyecto
 
-* `/api`: Código fuente del servidor REST (controladores, gestores/servicios, DAOs, entidades y DTOs).
-* `/frontend`: Interfaz web en Next.js.
-* `/database`: Scripts `schema.sql` (DDL) y `seed.sql` (DML con datos de prueba).
-* `/diagramas`: Diagramas de Clases, Entidad-Relación y Secuencia elaborados en Diseño de Sistemas.
+- `/api`: Código fuente del servidor REST (controladores, gestores/servicios, DAOs, entidades y DTOs).
+- `/frontend`: Interfaz web en Next.js.
+- `/database`: Scripts `schema.sql` (DDL) y `seed.sql` (DML con datos de prueba).
+- `/diagramas`: Diagramas de Clases, Entidad-Relación y Secuencia elaborados en Diseño de Sistemas.
 
 ---
 
@@ -27,13 +34,9 @@ Trabajo Práctico Integrador de **Desarrollo de Software** (UTN - Facultad Regio
 2. Ejecutar el script de creación de tablas y luego el script de datos iniciales:
 
 ```bash
-# Ejemplo para PostgreSQL:
+psql -U postgres -c "CREATE DATABASE capital_humano;"
 psql -U postgres -d capital_humano -f database/schema.sql
 psql -U postgres -d capital_humano -f database/seed.sql
-
-# Ejemplo para MySQL:
-# mysql -u root -p capital_humano < database/schema.sql
-# mysql -u root -p capital_humano < database/seed.sql
 ```
 
 ### 2. Backend (`/api`)
