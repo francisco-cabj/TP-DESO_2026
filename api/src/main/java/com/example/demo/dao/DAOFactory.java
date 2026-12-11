@@ -12,4 +12,7 @@ public class DAOFactory {
     public FactorDAO crearFactorDAO() {
         return factorDAO;
     }
+    public CompetenciaDAO crearCompetenciaDAO(){
+        return competenciaDAO;
+    }
 }
