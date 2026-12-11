@@ -9,7 +9,8 @@ CREATE TABLE IF NOT EXISTS competencia (
     activo BOOLEAN NOT NULL DEFAULT TRUE,
     tipo VARCHAR(50) NOT NULL,
     tecnologia VARCHAR(255),
-    comportamiento VARCHAR(255)
+    comportamiento VARCHAR(255),
+    codigo VARCHAR(20) NOT NULL UNIQUE
 );
 
 CREATE TABLE IF NOT EXISTS factor (
