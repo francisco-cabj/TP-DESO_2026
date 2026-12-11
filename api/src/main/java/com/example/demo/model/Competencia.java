@@ -17,7 +17,7 @@ public class Competencia {
     private Long id;
 
     @Column(name = "codigo", nullable = false, unique = true)
-    private string codigo;
+    private String codigo;
 
     @Column(name = "nombre", nullable = false, unique = true)
     private String nombre;
