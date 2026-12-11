@@ -33,7 +33,7 @@ public class CompetenciaController {
     }
 
     @ExceptionHandler(ReglaNegocioException.class)
-    public ResponseEntity> manejarReglaNegocio(ReglaNegocioException ex) {
+    public ResponseEntity< Map < String, Object >> manejarReglaNegocio(ReglaNegocioException ex) {
         return ResponseEntity.badRequest().body(Map.of(
                 "mensaje", ex.getMessage(),
                 "errores", ex.getErrores()
