@@ -8,6 +8,7 @@ import org.springframework.stereotype.Component;
 public class DAOFactory {
 
     private final FactorDAO factorDAO;
+    private final CompetenciaDAO competenciaDAO;
 
     public FactorDAO crearFactorDAO() {
         return factorDAO;
