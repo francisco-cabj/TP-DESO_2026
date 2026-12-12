@@ -21,7 +21,15 @@ public class CompetenciaDAOImpl implements CompetenciaDAO {
 
     @Override
     public Optional<Competencia> buscarPorId(Long id) {
+        if (id == null) {
+            return Optional.empty();
+        }
         return competenciaRepository.findById(id);
+    }
+
+    @Override
+    public List<Competencia> listarActivas() {
+        return competenciaRepository.findByActivoTrueOrderByNombreAsc();
     }
 
     @Override

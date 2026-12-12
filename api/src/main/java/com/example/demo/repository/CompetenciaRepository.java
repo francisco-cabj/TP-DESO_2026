@@ -8,6 +8,7 @@ import java.util.List;
 
 @Repository
 public interface CompetenciaRepository extends JpaRepository<Competencia, Long> {
+    List<Competencia> findByActivoTrueOrderByNombreAsc();
     List<Competencia> findByActivoTrueOrderByCodigoAsc();
     List<Competencia> findByActivoTrueAndNombreContainingIgnoreCaseOrderByCodigoAsc(String nombre);
     boolean existsByCodigoIgnoreCase(String codigo);
