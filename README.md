@@ -74,6 +74,14 @@ cd api
 ./mvnw test
 ```
 
+`DemoApplicationTests` necesita la base de datos levantada. Para correr solo los tests de la capa de servicios:
+
+```bash
+./mvnw test "-Dtest=Gestor*Test"
+```
+
+El reporte de cobertura de JaCoCo se genera en `api/target/site/jacoco/index.html`.
+
 *(Nota: El proyecto requiere al menos un 80% de cobertura en 3 clases de servicio: `GestorPuestos`, `GestorReportes` y `GestorPreguntas`/`GestorCuestionarios`).*
 
 ---
@@ -89,10 +97,21 @@ cd api
 | **CU 12 / 13** | Gestionar / Dar de alta competencia | `GET /api/competencias` · `POST /api/competencias` |
 | **CU 16 / 17** | Gestionar / Dar de alta factor | `GET /api/factores` · `POST /api/factores` |
 | **CU 20 / 21 / 22 / 23** | Gestionar, alta, modificar y baja de pregunta | `GET /api/preguntas` · `POST` · `PUT /{id}` · `DELETE /{id}` |
-| **CU 24 / 29** | Gestionar y dar de alta opciones de respuesta | `GET /api/opciones-respuesta` · `POST /api/opciones-respuesta` |
+| **CU 21** | Factores de la competencia elegida (pantalla de alta de pregunta) | `GET /api/preguntas/factores?idCompetencia=` |
+| **CU 24 / 29** | Gestionar y dar de alta opciones de respuesta | `GET /api/opciones-respuesta?nombre=` · `POST /api/opciones-respuesta` |
 | **CU 25** | Evaluar candidatos (generar claves y cuestionarios) | `POST /api/evaluaciones` |
 | **CU 26** | Completar cuestionario (wizard por bloques) | `GET /api/cuestionarios/{id}/bloque-actual` · `POST /api/cuestionarios/{id}/respuestas` |
 | **CU 28** | Emitir orden de mérito | `GET /api/reportes/orden-merito?codigoPuesto=...` |
+
+---
+
+## Notas de Diseño: Preguntas y Opciones de Respuesta (CU 21, CU 24 y CU 29)
+
+- **Pantallas:** `/preguntas/nueva` (CU 21), `/opciones-respuesta` (CU 24) y `/opciones-respuesta/nueva` (CU 29).
+- **Tablas `conjunto_opciones` e `item_conjunto`:** no figuran en el DER. Guardan las opciones de respuesta reutilizables que se administran en CU 24 y CU 29. `opcion_respuesta` conserva las opciones ya ponderadas de cada pregunta.
+- **`GestorPreguntas.darDeAltaPregunta`:** recibe un parámetro `conjunto` que no está en el diagrama, para guardar en `pregunta.id_conjunto_opciones` de qué opción de respuesta se partió. Sirve para saber si una opción está en uso.
+- **Ponderaciones:** hay una por cada opción del conjunto, ninguna negativa, y deben sumar 10.
+- **Bajas lógicas:** la unicidad de nombres solo se controla entre registros activos, así que el nombre de uno dado de baja se puede volver a usar.
 
 ---
 
