@@ -13,6 +13,7 @@ public class DAOFactory {
     private final EvaluacionDAO evaluacionDAO;
     private final CuestionarioDAO cuestionarioDAO;
     private final OpcionRespuestaDAO opcionRespuestaDAO;
+    private final PreguntaDAO preguntaDAO;
 
     public FactorDAO crearFactorDAO() {
         return factorDAO;
@@ -36,5 +37,9 @@ public class DAOFactory {
 
     public OpcionRespuestaDAO crearOpcionRespuestaDAO() {
         return opcionRespuestaDAO;
+    }
+
+    public PreguntaDAO crearPreguntaDAO() {
+        return preguntaDAO;
     }
 }
