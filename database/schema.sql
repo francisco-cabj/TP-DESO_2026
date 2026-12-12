@@ -108,3 +108,63 @@ CREATE TABLE IF NOT EXISTS resultado_competencia (
     id_resultado BIGINT NOT NULL REFERENCES resultado(id_resultado),
     id_competencia BIGINT NOT NULL REFERENCES competencia(id_competencia)
 );
+
+-- ============================================================================
+-- MÓDULO ALTA DE PREGUNTAS Y OPCIONES DE RESPUESTA (CU 021, CU 024, CU 029)
+-- ============================================================================
+
+-- conjunto_opciones e item_conjunto no figuran en los diagramas; se agregan para el CU 029.
+-- La baja es lógica: el índice único es parcial para poder reutilizar el nombre de un conjunto dado de baja.
+CREATE TABLE IF NOT EXISTS conjunto_opciones (
+    id_conjunto_opciones BIGSERIAL PRIMARY KEY,
+    nombre VARCHAR(150) NOT NULL,
+    descripcion VARCHAR(500) NOT NULL,
+    activo BOOLEAN NOT NULL DEFAULT TRUE
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS ux_conjunto_opciones_nombre_activo
+    ON conjunto_opciones (nombre) WHERE activo;
+
+CREATE TABLE IF NOT EXISTS item_conjunto (
+    id_item_conjunto BIGSERIAL PRIMARY KEY,
+    orden INTEGER NOT NULL CHECK (orden > 0),
+    descripcion VARCHAR(500) NOT NULL,
+    id_conjunto_opciones BIGINT NOT NULL REFERENCES conjunto_opciones(id_conjunto_opciones) ON DELETE CASCADE,
+    UNIQUE (id_conjunto_opciones, orden),
+    UNIQUE (id_conjunto_opciones, descripcion)
+);
+
+-- id_conjunto_opciones permite saber si un conjunto está en uso (CU 031).
+CREATE TABLE IF NOT EXISTS pregunta (
+    id_pregunta BIGSERIAL PRIMARY KEY,
+    nombre VARCHAR(150) NOT NULL,
+    enunciado VARCHAR(1000) NOT NULL,
+    descripcion VARCHAR(500),
+    tipo VARCHAR(30) NOT NULL DEFAULT 'OPCION_MULTIPLE'
+        CHECK (tipo IN ('OPCION_MULTIPLE', 'VERDADERO_FALSO', 'ESCALA')),
+    activo BOOLEAN NOT NULL DEFAULT TRUE,
+    id_factor BIGINT NOT NULL REFERENCES factor(id_factor),
+    id_conjunto_opciones BIGINT NOT NULL REFERENCES conjunto_opciones(id_conjunto_opciones)
+);
+
+-- La unicidad es por factor (no global) y solo entre preguntas activas.
+CREATE UNIQUE INDEX IF NOT EXISTS ux_pregunta_factor_nombre_activo
+    ON pregunta (id_factor, nombre) WHERE activo;
+
+CREATE UNIQUE INDEX IF NOT EXISTS ux_pregunta_factor_enunciado_activo
+    ON pregunta (id_factor, enunciado) WHERE activo;
+
+-- Que los puntajes de una pregunta sumen 10 y que el orden sea consecutivo lo valida
+-- el servicio, porque un CHECK no puede abarcar varias filas.
+CREATE TABLE IF NOT EXISTS opcion_respuesta (
+    id_opcion_respuesta BIGSERIAL PRIMARY KEY,
+    texto VARCHAR(500) NOT NULL,
+    orden INTEGER NOT NULL CHECK (orden > 0),
+    puntaje DOUBLE PRECISION NOT NULL CHECK (puntaje >= 0 AND puntaje <= 10),
+    activo BOOLEAN NOT NULL DEFAULT TRUE,
+    id_pregunta BIGINT NOT NULL REFERENCES pregunta(id_pregunta) ON DELETE CASCADE
+);
+
+-- Parcial: al reemplazar las opciones de una pregunta (CU 022), las dadas de baja no bloquean el orden.
+CREATE UNIQUE INDEX IF NOT EXISTS ux_opcion_respuesta_pregunta_orden_activo
+    ON opcion_respuesta (id_pregunta, orden) WHERE activo;
