@@ -2,10 +2,10 @@
 -- Datos iniciales (Seed) - Capital Humano
 -- =============================================================================
 
-INSERT INTO competencia (nombre, descripcion, activo, tipo, tecnologia, comportamiento)
+INSERT INTO competencia (codigo, nombre, descripcion, activo, tipo, tecnologia, comportamiento)
 VALUES
-    ('GESTIÓN DE PROYECTOS', 'COMPETENCIA TÉCNICA PARA PLANIFICACIÓN Y CONTROL DE PROYECTOS TIC', TRUE, 'TECNICA', 'METODOLOGÍAS ÁGILES Y PREDICTIVAS', NULL),
-    ('LEALTAD', 'COMPETENCIA ACTITUDINAL VINCULADA AL COMPROMISO Y CONFIANZA PROFESIONAL', TRUE, 'ACTITUDINAL', NULL, 'INTEGRIDAD Y COMPROMISO ORGANIZACIONAL')
+    ('COMP-001', 'GESTIÓN DE PROYECTOS', 'COMPETENCIA TÉCNICA PARA PLANIFICACIÓN Y CONTROL DE PROYECTOS TIC', TRUE, 'TECNICA', 'METODOLOGÍAS ÁGILES Y PREDICTIVAS', NULL),
+    ('COMP-002', 'LEALTAD', 'COMPETENCIA ACTITUDINAL VINCULADA AL COMPROMISO Y CONFIANZA PROFESIONAL', TRUE, 'ACTITUDINAL', NULL, 'INTEGRIDAD Y COMPROMISO ORGANIZACIONAL')
 ON CONFLICT (nombre) DO NOTHING;
 
 INSERT INTO factor (nombre, descripcion, nro_orden, activo, id_competencia)
@@ -21,9 +21,9 @@ ON CONFLICT (nombre) DO NOTHING;
 -- DATOS DE PRUEBA: EMPRESAS, PUESTOS, EVALUACIONES Y RESULTADOS (CU 008/009/028)
 -- ============================================================================
 
-INSERT INTO competencia (nombre, descripcion, activo, tipo, tecnologia, comportamiento)
+INSERT INTO competencia (codigo, nombre, descripcion, activo, tipo, tecnologia, comportamiento)
 VALUES
-    ('DESARROLLO BACKEND JAVA', 'DISEÑO Y CONSTRUCCIÓN DE APIS REST CON SPRING BOOT Y SQL', TRUE, 'TECNICA', 'JAVA / SPRING BOOT', NULL)
+    ('COMP-003', 'DESARROLLO BACKEND JAVA', 'DISEÑO Y CONSTRUCCIÓN DE APIS REST CON SPRING BOOT Y SQL', TRUE, 'TECNICA', 'JAVA / SPRING BOOT', NULL)
 ON CONFLICT (nombre) DO NOTHING;
 
 INSERT INTO empresa (nombre)
@@ -72,13 +72,6 @@ VALUES
     (2, 'BUSQUEDA Q4 2026 - TANDA 2', '2026-12-01 09:30:00', 'DEV-SR-01', (SELECT id_consultor FROM consultor WHERE nombre_usuario = 'FAGUIRRE'))
 ON CONFLICT (id_evaluacion) DO NOTHING;
 
--- Cuestionarios de prueba para DEV-SR-01:
--- 1001: COMPLETADO y cumple mínimos (8.83) -> 1° en orden de mérito (Tanda 1)
--- 1002: COMPLETADO y cumple mínimos (8.17) -> 2° en orden de mérito (Tanda 1)
--- 1003: COMPLETADO pero NO alcanza mínimo en Gestión de Proyectos (6.0 < 7.0) -> agrupado fuera del mérito
--- 1004: INCOMPLETO -> agrupado por estado, sin puntaje
--- 1005: COMPLETADO y cumple mínimos (9.17) -> 1° si se selecciona TODAS (Tanda 2)
--- 1006: ACTIVO -> agrupado por estado, sin puntaje
 INSERT INTO cuestionario (id_cuestionario, fecha_inicio, fecha_fin, ultimo_ingreso, fecha_cambio_estado, clave_ingreso, cant_accesos, estado, id_evaluacion, nro_candidato)
 VALUES
     (1, '2026-11-16 14:00:00', '2026-11-16 14:42:00', '2026-11-16 14:00:00', '2026-11-16 14:42:00', 'AB12CD34', 1, 'COMPLETADO', 1, 1001),

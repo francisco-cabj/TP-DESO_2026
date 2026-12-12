@@ -16,6 +16,9 @@ public class Competencia {
     @Column(name = "id_competencia")
     private Long id;
 
+    @Column(name = "codigo", nullable = false, unique = true)
+    private String codigo;
+
     @Column(name = "nombre", nullable = false, unique = true)
     private String nombre;
 
