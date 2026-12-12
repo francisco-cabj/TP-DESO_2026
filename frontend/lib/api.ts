@@ -209,3 +209,116 @@ export function getUrlDescargaCsv(codigoPuesto: string, idEvaluacion?: number | 
   const query = idEvaluacion ? `?idEvaluacion=${idEvaluacion}` : "";
   return `${API_BASE_URL}/reportes/orden-merito/${encodeURIComponent(codigoPuesto)}/csv${query}`;
 }
+
+// --- Endpoints CU 021, CU 024 y CU 029 ---
+
+export interface FactorDTO {
+  id: number;
+  nombre: string;
+  descripcion: string;
+  nroOrden: number;
+  idCompetencia: number;
+  nombreCompetencia: string;
+}
+
+export interface ItemConjuntoDTO {
+  orden: number;
+  descripcion: string;
+}
+
+export interface ConjuntoOpcionesDTO {
+  id: number;
+  nombre: string;
+  descripcion: string;
+  opciones: ItemConjuntoDTO[];
+}
+
+export interface AltaOpcionRespuestaRequestDTO {
+  nombre: string;
+  descripcion: string;
+  opciones: { orden: number | null; descripcion: string }[];
+}
+
+export interface AltaOpcionRespuestaResponse {
+  mensaje: string;
+  opcion: ConjuntoOpcionesDTO;
+}
+
+export type TipoPregunta = "OPCION_MULTIPLE" | "VERDADERO_FALSO" | "ESCALA";
+
+export interface AltaPreguntaRequestDTO {
+  idCompetencia: number | null;
+  idFactor: number | null;
+  nombre: string;
+  enunciado: string;
+  descripcion: string;
+  tipo: TipoPregunta;
+  idConjuntoOpciones: number | null;
+  ponderaciones: { orden: number; puntaje: number | null }[];
+}
+
+export interface OpcionRespuestaDTO {
+  id: number;
+  texto: string;
+  puntaje: number;
+  orden: number;
+}
+
+export interface PreguntaDTO {
+  id: number;
+  nombre: string;
+  enunciado: string;
+  descripcion: string | null;
+  tipo: TipoPregunta;
+  idCompetencia: number;
+  nombreCompetencia: string;
+  idFactor: number;
+  nombreFactor: string;
+  idConjuntoOpciones: number;
+  nombreConjuntoOpciones: string;
+  opciones: OpcionRespuestaDTO[];
+}
+
+export interface AltaPreguntaResponse {
+  mensaje: string;
+  pregunta: PreguntaDTO;
+}
+
+export async function buscarOpcionesRespuesta(nombre?: string): Promise<ConjuntoOpcionesDTO[]> {
+  const params = new URLSearchParams();
+  if (nombre?.trim()) params.set("nombre", nombre.trim());
+
+  const query = params.toString() ? `?${params.toString()}` : "";
+  const res = await fetch(`${API_BASE_URL}/opciones-respuesta${query}`, { cache: "no-store" });
+  return handleResponse<ConjuntoOpcionesDTO[]>(res);
+}
+
+export async function crearOpcionRespuesta(
+  payload: AltaOpcionRespuestaRequestDTO
+): Promise<AltaOpcionRespuestaResponse> {
+  const res = await fetch(`${API_BASE_URL}/opciones-respuesta`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  return handleResponse<AltaOpcionRespuestaResponse>(res);
+}
+
+export async function listarFactoresPorCompetencia(idCompetencia: number): Promise<FactorDTO[]> {
+  const params = new URLSearchParams();
+  params.set("idCompetencia", String(idCompetencia));
+
+  const res = await fetch(`${API_BASE_URL}/preguntas/factores?${params.toString()}`, {
+    cache: "no-store",
+  });
+  return handleResponse<FactorDTO[]>(res);
+}
+
+export async function crearPregunta(payload: AltaPreguntaRequestDTO): Promise<AltaPreguntaResponse> {
+  const res = await fetch(`${API_BASE_URL}/preguntas`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  return handleResponse<AltaPreguntaResponse>(res);
+}
