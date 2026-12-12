@@ -252,7 +252,8 @@ export interface AltaPreguntaRequestDTO {
   nombre: string;
   enunciado: string;
   descripcion: string;
-  tipo: TipoPregunta;
+  /** Opcional: sin tipo, el backend usa OPCION_MULTIPLE. */
+  tipo?: TipoPregunta;
   idConjuntoOpciones: number | null;
   ponderaciones: { orden: number; puntaje: number | null }[];
 }

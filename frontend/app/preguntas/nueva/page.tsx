@@ -11,7 +11,6 @@ import {
   FactorDTO,
   listarCompetencias,
   listarFactoresPorCompetencia,
-  TipoPregunta,
 } from "../../../lib/api";
 import { aMayusculas, emitirAlertaSonora, obtenerErrores } from "../../../lib/formulario";
 import { MensajesError } from "../../../components/MensajesError";
@@ -24,12 +23,6 @@ const MAX_DESCRIPCION = 500;
 const PUNTAJE_TOTAL = 10;
 const ESCALA_DECIMAL = 10000;
 const ERROR_CONEXION = "No se pudo conectar con el servidor. Verificá que el backend esté activo.";
-
-const TIPOS: { valor: TipoPregunta; etiqueta: string }[] = [
-  { valor: "OPCION_MULTIPLE", etiqueta: "Opción múltiple" },
-  { valor: "VERDADERO_FALSO", etiqueta: "Verdadero / Falso" },
-  { valor: "ESCALA", etiqueta: "Escala" },
-];
 
 const CLASE_INPUT =
   "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 disabled:bg-slate-100 disabled:text-slate-400";
@@ -107,7 +100,6 @@ function NuevaPreguntaContenido() {
   const [nombre, setNombre] = useState("");
   const [enunciado, setEnunciado] = useState("");
   const [descripcion, setDescripcion] = useState("");
-  const [tipo, setTipo] = useState<TipoPregunta>("OPCION_MULTIPLE");
   const [idConjunto, setIdConjunto] = useState("");
   const [ponderaciones, setPonderaciones] = useState<Record<number, string>>({});
 
@@ -211,7 +203,6 @@ function NuevaPreguntaContenido() {
         nombre,
         enunciado,
         descripcion,
-        tipo,
         idConjuntoOpciones: idConjunto === "" ? null : Number(idConjunto),
         ponderaciones: items.map((i) => ({
           orden: i.orden,
@@ -236,7 +227,6 @@ function NuevaPreguntaContenido() {
     setNombre("");
     setEnunciado("");
     setDescripcion("");
-    setTipo("OPCION_MULTIPLE");
     setIdConjunto("");
     setPonderaciones({});
     setErrores([]);
@@ -372,24 +362,6 @@ function NuevaPreguntaContenido() {
             <p className="mt-1 text-right text-xs text-slate-500">
               {descripcion.length}/{MAX_DESCRIPCION}
             </p>
-          </div>
-
-          <div>
-            <label htmlFor={`${idBase}-tipo`} className={CLASE_LABEL}>
-              Tipo de pregunta
-            </label>
-            <select
-              id={`${idBase}-tipo`}
-              value={tipo}
-              onChange={(e) => setTipo(e.target.value as TipoPregunta)}
-              className={CLASE_INPUT}
-            >
-              {TIPOS.map((t) => (
-                <option key={t.valor} value={t.valor}>
-                  {t.etiqueta}
-                </option>
-              ))}
-            </select>
           </div>
 
           <div>

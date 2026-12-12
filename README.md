@@ -111,6 +111,7 @@ El reporte de cobertura de JaCoCo se genera en `api/target/site/jacoco/index.htm
 - **Tablas `conjunto_opciones` e `item_conjunto`:** no figuran en el DER. Guardan las opciones de respuesta reutilizables que se administran en CU 24 y CU 29. `opcion_respuesta` conserva las opciones ya ponderadas de cada pregunta.
 - **`GestorPreguntas.darDeAltaPregunta`:** recibe un parámetro `conjunto` que no está en el diagrama, para guardar en `pregunta.id_conjunto_opciones` de qué opción de respuesta se partió. Sirve para saber si una opción está en uso.
 - **Ponderaciones:** hay una por cada opción del conjunto, ninguna negativa, y deben sumar 10.
+- **Tipo de pregunta:** `TipoPregunta` está en el diagrama de clases, pero el enunciado no lo pide en la pantalla de CU 21 ni le asocia reglas. Las preguntas nuevas se guardan como `OPCION_MULTIPLE`; el endpoint acepta otro valor en `tipo`.
 - **Bajas lógicas:** la unicidad de nombres solo se controla entre registros activos, así que el nombre de uno dado de baja se puede volver a usar.
 
 ---
