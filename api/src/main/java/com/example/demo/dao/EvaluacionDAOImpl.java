@@ -29,4 +29,9 @@ public class EvaluacionDAOImpl implements EvaluacionDAO {
         }
         return evaluacionRepository.findById(idEvaluacion);
     }
+
+    @Override
+    public Evaluacion guardar(Evaluacion evaluacion) {
+        return evaluacionRepository.save(evaluacion);
+    }
 }
