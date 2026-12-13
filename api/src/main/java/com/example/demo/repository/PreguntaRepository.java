@@ -13,6 +13,8 @@ public interface PreguntaRepository extends JpaRepository<Pregunta, Long> {
 
     List<Pregunta> findByFactorIdAndActivoTrue(Long idFactor);
 
+    long countByFactorIdAndActivoTrue(Long idFactor);
+
     boolean existsByFactorIdAndNombreIgnoreCaseAndActivoTrue(Long idFactor, String nombre);
 
     boolean existsByFactorIdAndEnunciadoIgnoreCaseAndActivoTrue(Long idFactor, String enunciado);

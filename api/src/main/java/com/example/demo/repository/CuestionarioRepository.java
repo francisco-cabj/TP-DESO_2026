@@ -30,4 +30,8 @@ public interface CuestionarioRepository extends JpaRepository<Cuestionario, Long
             @Param("codigoPuesto") String codigoPuesto,
             @Param("idEvaluacion") Long idEvaluacion
     );
+
+    List<Cuestionario> findByCandidatoNroCandidatoIn(List<Long> nrosCandidatos);
+
+    boolean existsByClaveIngresoAndEstadoIn(String claveIngreso, List<String> estados);
 }

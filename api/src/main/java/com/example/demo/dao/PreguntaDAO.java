@@ -14,6 +14,8 @@ public interface PreguntaDAO {
     void eliminarPregunta(Long id);
     Optional<Pregunta> obtenerPorId(Long id);
     List<Pregunta> obtenerPreguntasPorFactor(Long idFactor);
+    List<Pregunta> obtenerPreguntasActivasPorFactor(Long idFactor);
+    long contarPreguntasActivasPorFactor(Long idFactor);
     /** Preguntas activas filtradas por competencia, factor y nombre (todos opcionales), con factor y competencia cargados. */
     List<Pregunta> buscarPregunta(Competencia competencia, Factor factor, String nombrePregunta);
     boolean existePorNombreEnFactor(Long idFactor, String nombre);

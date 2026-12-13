@@ -47,6 +47,22 @@ public class PreguntaDAOImpl implements PreguntaDAO {
     }
 
     @Override
+    public List<Pregunta> obtenerPreguntasActivasPorFactor(Long idFactor) {
+        if (idFactor == null) {
+            return List.of();
+        }
+        return preguntaRepository.findByFactorIdAndActivoTrue(idFactor);
+    }
+
+    @Override
+    public long contarPreguntasActivasPorFactor(Long idFactor) {
+        if (idFactor == null) {
+            return 0;
+        }
+        return preguntaRepository.countByFactorIdAndActivoTrue(idFactor);
+    }
+
+    @Override
     public List<Pregunta> buscarPregunta(Competencia competencia, Factor factor, String nombrePregunta) {
         Long idCompetencia = competencia != null && competencia.getId() != null ? competencia.getId() : SIN_FILTRO;
         Long idFactor = factor != null && factor.getId() != null ? factor.getId() : SIN_FILTRO;

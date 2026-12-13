@@ -7,8 +7,21 @@ export interface EmpresaDTO {
 
 export interface CompetenciaDTO {
   id: number;
+  codigo?: string;
   nombre: string;
   descripcion?: string;
+  tipo?: string;
+  tecnologia?: string | null;
+  comportamiento?: string | null;
+}
+
+export interface AltaCompetenciaRequestDTO {
+  codigo: string;
+  nombre: string;
+  descripcion: string;
+  tipo: "TECNICA" | "ACTITUDINAL";
+  tecnologia?: string | null;
+  comportamiento?: string | null;
 }
 
 export interface CompetenciaRequeridaDTO {
@@ -89,6 +102,74 @@ export interface OrdenMeritoDTO {
   otrosEstados: Record<string, CandidatoOrdenMeritoDTO[]>;
 }
 
+export interface CandidatoEvaluacionDTO {
+  nroCandidato: number;
+  apellido: string;
+  nombre: string;
+  tipoDocumento: string;
+  nroDocumento: string;
+  email?: string;
+}
+
+export interface CandidatoBloqueadoDTO {
+  nroCandidato: number;
+  apellido: string;
+  nombre: string;
+  tipoDocumento: string;
+  nroDocumento: string;
+  estadoCuestionario: string;
+  puestoActual: string;
+}
+
+export interface ValidacionCandidatosDTO {
+  valido: boolean;
+  mensaje: string;
+  candidatosBloqueados: CandidatoBloqueadoDTO[];
+}
+
+export interface CompetenciaNoEvaluadaDTO {
+  idCompetencia: number | null;
+  nombreCompetencia: string;
+  motivo: string;
+}
+
+export interface ValidacionPuestoDTO {
+  evaluable: boolean;
+  mensaje: string;
+  codigoPuesto: string;
+  nombrePuesto: string;
+  nombreEmpresa: string;
+  competenciasEvaluables: CompetenciaRequeridaDTO[];
+  competenciasNoEvaluables: CompetenciaNoEvaluadaDTO[];
+}
+
+export interface CandidatoClaveDTO {
+  nroCandidato: number;
+  apellido: string;
+  nombre: string;
+  tipoDocumento: string;
+  nroDocumento: string;
+  claveIngreso: string;
+  estado: string;
+}
+
+export interface EvaluarCandidatosRequestDTO {
+  codigoPuesto: string;
+  nombreEvaluacion?: string;
+  idConsultor?: number | null;
+  candidatos: CandidatoClaveDTO[];
+}
+
+export interface EvaluacionCreadaDTO {
+  idEvaluacion: number;
+  nombreEvaluacion: string;
+  codigoPuesto: string;
+  nombrePuesto: string;
+  nombreEmpresa: string;
+  fechaCreacion: string;
+  candidatos: CandidatoClaveDTO[];
+}
+
 export class ApiError extends Error {
   errores: string[];
   constructor(errores: string[]) {
@@ -97,14 +178,39 @@ export class ApiError extends Error {
   }
 }
 
+export interface ConsultorLoginDTO {
+  usuario: string;
+  password: string;
+}
+
+export interface ConsultorAutenticadoDTO {
+  id: number;
+  usuario: string;
+  tipoAcceso: string;
+}
+
+export async function iniciarSesionConsultor(
+  payload: ConsultorLoginDTO
+): Promise<ConsultorAutenticadoDTO> {
+  const res = await fetch(`${API_BASE_URL}/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  return handleResponse<ConsultorAutenticadoDTO>(res);
+}
+
 async function handleResponse<T>(res: Response): Promise<T> {
   if (!res.ok) {
     try {
       const data = await res.json();
-      if (Array.isArray(data?.errores)) {
+      if (Array.isArray(data?.errores) && data.errores.length > 0) {
         throw new ApiError(data.errores);
       }
-      if (typeof data?.message === "string") {
+      if (typeof data?.mensaje === "string" && data.mensaje.trim()) {
+        throw new ApiError([data.mensaje]);
+      }
+      if (typeof data?.message === "string" && data.message.trim()) {
         throw new ApiError([data.message]);
       }
     } catch (e) {
@@ -149,6 +255,92 @@ export async function crearPuesto(payload: AltaPuestoRequestDTO): Promise<Puesto
     body: JSON.stringify(payload),
   });
   return handleResponse<PuestoDTO>(res);
+}
+
+// --- Endpoints CU 012 y CU 013 (Competencias) ---
+
+export async function buscarCompetencias(nombre?: string): Promise<CompetenciaDTO[]> {
+  const params = new URLSearchParams();
+  if (nombre?.trim()) params.set("nombre", nombre.trim());
+  const query = params.toString() ? `?${params.toString()}` : "";
+  const res = await fetch(`${API_BASE_URL}/competencias${query}`, { cache: "no-store" });
+  return handleResponse<CompetenciaDTO[]>(res);
+}
+
+export async function crearCompetencia(payload: AltaCompetenciaRequestDTO): Promise<CompetenciaDTO> {
+  const res = await fetch(`${API_BASE_URL}/competencias`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  return handleResponse<CompetenciaDTO>(res);
+}
+
+// --- Endpoints CU 025 (Evaluar Candidatos + State + Strategy) ---
+
+export async function buscarCandidatosEvaluacion(filtros?: {
+  apellido?: string;
+  nombre?: string;
+  nroCandidato?: string;
+}): Promise<CandidatoEvaluacionDTO[]> {
+  const params = new URLSearchParams();
+  if (filtros?.apellido?.trim()) params.set("apellido", filtros.apellido.trim());
+  if (filtros?.nombre?.trim()) params.set("nombre", filtros.nombre.trim());
+  if (filtros?.nroCandidato?.trim()) params.set("nroCandidato", filtros.nroCandidato.trim());
+
+  const query = params.toString() ? `?${params.toString()}` : "";
+  const res = await fetch(`${API_BASE_URL}/evaluaciones/candidatos${query}`, { cache: "no-store" });
+  return handleResponse<CandidatoEvaluacionDTO[]>(res);
+}
+
+export async function validarCandidatosEvaluacion(
+  nrosCandidatos: number[]
+): Promise<ValidacionCandidatosDTO> {
+  const res = await fetch(`${API_BASE_URL}/evaluaciones/validar-candidatos`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(nrosCandidatos),
+  });
+  return handleResponse<ValidacionCandidatosDTO>(res);
+}
+
+export async function validarPuestoEvaluacion(
+  codigoPuesto: string
+): Promise<ValidacionPuestoDTO> {
+  const res = await fetch(
+    `${API_BASE_URL}/evaluaciones/validar-puesto/${encodeURIComponent(codigoPuesto)}`,
+    { cache: "no-store" }
+  );
+  return handleResponse<ValidacionPuestoDTO>(res);
+}
+
+export async function generarClavesEvaluacion(
+  nrosCandidatos: number[]
+): Promise<CandidatoClaveDTO[]> {
+  const res = await fetch(`${API_BASE_URL}/evaluaciones/generar-claves`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(nrosCandidatos),
+  });
+  return handleResponse<CandidatoClaveDTO[]>(res);
+}
+
+export async function confirmarEvaluacionCandidatos(
+  payload: EvaluarCandidatosRequestDTO
+): Promise<EvaluacionCreadaDTO> {
+  const res = await fetch(`${API_BASE_URL}/evaluaciones`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  return handleResponse<EvaluacionCreadaDTO>(res);
+}
+
+export function getUrlExportarNominaEvaluacion(
+  idEvaluacion: number,
+  formato: "EXCEL" | "CSV" = "EXCEL"
+): string {
+  return `${API_BASE_URL}/evaluaciones/${idEvaluacion}/exportar?formato=${formato}`;
 }
 
 // --- Endpoints CU 028 (Orden de Mérito + Bridge) ---
