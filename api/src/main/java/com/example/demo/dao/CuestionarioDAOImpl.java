@@ -31,4 +31,26 @@ public class CuestionarioDAOImpl implements CuestionarioDAO {
         }
         return cuestionarioRepository.findByCodigoPuestoAndEvaluacion(codigoPuesto.trim(), idEvaluacion);
     }
+
+    @Override
+    public List<Cuestionario> buscarPorCandidatos(List<Long> nrosCandidatos) {
+        if (nrosCandidatos == null || nrosCandidatos.isEmpty()) {
+            return List.of();
+        }
+        return cuestionarioRepository.findByCandidatoNroCandidatoIn(nrosCandidatos);
+    }
+
+    @Override
+    public Cuestionario guardar(Cuestionario cuestionario) {
+        return cuestionarioRepository.save(cuestionario);
+    }
+
+    @Override
+    public boolean existeClaveVigente(String claveIngreso) {
+        if (claveIngreso == null || claveIngreso.isBlank()) {
+            return false;
+        }
+        return cuestionarioRepository.existsByClaveIngresoAndEstadoIn(
+                claveIngreso.trim(), List.of("ACTIVO", "EN_CURSO"));
+    }
 }
