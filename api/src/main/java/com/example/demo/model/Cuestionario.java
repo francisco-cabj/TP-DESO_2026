@@ -1,5 +1,8 @@
 package com.example.demo.model;
 
+import com.example.demo.state.EstadoActivo;
+import com.example.demo.state.EstadoCuestionario;
+import com.example.demo.state.EstadoCuestionarioFactory;
 import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDateTime;
@@ -47,6 +50,11 @@ public class Cuestionario {
     @Column(name = "estado", nullable = false, length = 30)
     private String estado; // ACTIVO | EN_CURSO | COMPLETADO | INCOMPLETO | SIN_CONTESTAR
 
+    @Transient
+    @Getter(AccessLevel.NONE)
+    @Setter(AccessLevel.NONE)
+    private EstadoCuestionario estadoObj;
+
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "id_evaluacion", nullable = false)
     private Evaluacion evaluacion;
@@ -59,4 +67,40 @@ public class Cuestionario {
     @ToString.Exclude
     @EqualsAndHashCode.Exclude
     private Resultado resultado;
+
+    @PostLoad
+    private void inicializarEstadoDesdeBD() {
+        this.estadoObj = EstadoCuestionarioFactory.desdeNombre(this.estado);
+    }
+
+    @PrePersist
+    @PreUpdate
+    private void sincronizarEstadoParaBD() {
+        if (this.estadoObj == null) {
+            this.estadoObj = (this.estado != null)
+                    ? EstadoCuestionarioFactory.desdeNombre(this.estado)
+                    : new EstadoActivo();
+        }
+        this.estado = this.estadoObj.getNombreEstado();
+        if (this.fechaCambioEstado == null) {
+            this.fechaCambioEstado = LocalDateTime.now();
+        }
+    }
+
+    public EstadoCuestionario obtenerEstado() {
+        if (this.estadoObj == null) {
+            this.estadoObj = EstadoCuestionarioFactory.desdeNombre(this.estado);
+        }
+        return this.estadoObj;
+    }
+
+    public void cambiarEstado(EstadoCuestionario nuevoEstado) {
+        this.estadoObj = nuevoEstado;
+        this.estado = nuevoEstado.getNombreEstado();
+        this.fechaCambioEstado = LocalDateTime.now();
+    }
+
+    public boolean bloqueaNuevaEvaluacion() {
+        return obtenerEstado().bloqueaNuevaEvaluacion();
+    }
 }
