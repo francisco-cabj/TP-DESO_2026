@@ -6,6 +6,7 @@ import com.example.demo.model.Pregunta;
 import com.example.demo.repository.PreguntaRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
@@ -29,21 +30,24 @@ public class PreguntaDAOImpl implements PreguntaDAO {
     }
 
     @Override
+    @Transactional
     public void eliminarPregunta(Long id) {
-        preguntaRepository.findById(id).ifPresent(p -> {
-            p.setActivo(false);
-            preguntaRepository.save(p);
-        });
+        obtenerPorId(id)
+                .filter(pregunta -> Boolean.TRUE.equals(pregunta.getActivo()))
+                .ifPresent(pregunta -> {
+                    pregunta.setActivo(false);
+                    preguntaRepository.save(pregunta);
+                });
     }
 
     @Override
     public Optional<Pregunta> obtenerPorId(Long id) {
-        return preguntaRepository.findById(id);
+        return id == null ? Optional.empty() : preguntaRepository.findById(id);
     }
 
     @Override
     public List<Pregunta> obtenerPreguntasPorFactor(Long idFactor) {
-        return preguntaRepository.findByFactorIdAndActivoTrue(idFactor);
+        return obtenerPreguntasActivasPorFactor(idFactor);
     }
 
     @Override
@@ -78,5 +82,10 @@ public class PreguntaDAOImpl implements PreguntaDAO {
     @Override
     public boolean existePorEnunciadoEnFactor(Long idFactor, String enunciado) {
         return preguntaRepository.existsByFactorIdAndEnunciadoIgnoreCaseAndActivoTrue(idFactor, enunciado);
+    }
+
+    @Override
+    public List<Pregunta> buscarPreguntaPorTexto(String competencia, String factor, String nombrePregunta) {
+        return preguntaRepository.buscarPreguntaPorTexto(competencia, factor, nombrePregunta);
     }
 }

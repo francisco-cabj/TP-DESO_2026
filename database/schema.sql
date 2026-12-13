@@ -136,8 +136,8 @@ CREATE TABLE IF NOT EXISTS item_conjunto (
 -- id_conjunto_opciones permite saber si un conjunto está en uso (CU 031).
 CREATE TABLE IF NOT EXISTS pregunta (
     id_pregunta BIGSERIAL PRIMARY KEY,
-    nombre VARCHAR(150) NOT NULL,
-    enunciado VARCHAR(1000) NOT NULL,
+    nombre VARCHAR(150) NOT NULL CHECK (nombre ~ '[^[:space:]]'),
+    enunciado VARCHAR(1000) NOT NULL CHECK (enunciado ~ '[^[:space:]]'),
     descripcion VARCHAR(500),
     tipo VARCHAR(30) NOT NULL DEFAULT 'OPCION_MULTIPLE'
         CHECK (tipo IN ('OPCION_MULTIPLE', 'VERDADERO_FALSO', 'ESCALA')),
@@ -146,12 +146,12 @@ CREATE TABLE IF NOT EXISTS pregunta (
     id_conjunto_opciones BIGINT NOT NULL REFERENCES conjunto_opciones(id_conjunto_opciones)
 );
 
--- La unicidad es por factor (no global) y solo entre preguntas activas.
-CREATE UNIQUE INDEX IF NOT EXISTS ux_pregunta_factor_nombre_activo
-    ON pregunta (id_factor, nombre) WHERE activo;
+-- Misma comparación que en el alta, incluso si se importan datos con otra capitalización.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_pregunta_activa_factor_nombre
+    ON pregunta (id_factor, UPPER(BTRIM(nombre))) WHERE activo;
 
-CREATE UNIQUE INDEX IF NOT EXISTS ux_pregunta_factor_enunciado_activo
-    ON pregunta (id_factor, enunciado) WHERE activo;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_pregunta_activa_factor_enunciado
+    ON pregunta (id_factor, UPPER(BTRIM(enunciado))) WHERE activo;
 
 -- Que los puntajes de una pregunta sumen 10 y que el orden sea consecutivo lo valida
 -- el servicio, porque un CHECK no puede abarcar varias filas.

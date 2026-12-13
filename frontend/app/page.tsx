@@ -149,6 +149,28 @@ export default function HomePage() {
         </Link>
 
         <Link
+          href="/preguntas"
+          className="group bg-white border border-slate-200 rounded-xl p-6 shadow-sm hover:border-blue-400 hover:shadow-md transition-all flex flex-col justify-between"
+        >
+          <div>
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-xs font-mono font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded">
+                CU 020
+              </span>
+              <span className="text-blue-600 text-sm font-medium group-hover:translate-x-0.5 transition-transform">
+                Ingresar →
+              </span>
+            </div>
+            <h2 className="text-lg font-semibold text-slate-900">
+              Gestionar Preguntas
+            </h2>
+            <p className="mt-1.5 text-sm text-slate-600">
+              Buscá preguntas activas por competencia, factor o nombre y consultá su enunciado.
+            </p>
+          </div>
+        </Link>
+
+        <Link
           href="/preguntas/nueva"
           className="group bg-white border border-slate-200 rounded-xl p-6 shadow-sm hover:border-blue-400 hover:shadow-md transition-all flex flex-col justify-between"
         >

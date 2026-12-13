@@ -4,6 +4,7 @@ import com.example.demo.dto.AltaPreguntaRequestDTO;
 import com.example.demo.dto.FactorDTO;
 import com.example.demo.dto.OpcionRespuestaDTO;
 import com.example.demo.dto.PreguntaDTO;
+import com.example.demo.dto.PreguntaResumenDTO;
 import com.example.demo.exception.ReglaNegocioException;
 import com.example.demo.model.Competencia;
 import com.example.demo.model.ConjuntoOpciones;
@@ -30,35 +31,49 @@ public class PreguntaController {
 
     private final GestorPreguntas gestorPreguntas;
 
+    /** CU 020. Busca preguntas para la grilla de gestión. */
+    @GetMapping
+    public ResponseEntity<List<PreguntaResumenDTO>> buscarPregunta(
+            @RequestParam(name = "competencia", required = false) String competencia,
+            @RequestParam(name = "factor", required = false) String factor,
+            @RequestParam(name = "nombrePregunta", required = false) String nombrePregunta) {
+
+        List<PreguntaResumenDTO> preguntas = gestorPreguntas.buscarPreguntaPorTexto(
+                competencia, factor, nombrePregunta
+        );
+        return ResponseEntity.ok(preguntas);
+    }
+
+    @ExceptionHandler(ReglaNegocioException.class)
+    public ResponseEntity<Map<String, List<String>>> manejarError(ReglaNegocioException ex) {
+        return ResponseEntity.badRequest().body(Map.of("errores", ex.getErrores()));
+    }
+
     /**
      * CU 021 - Dar de alta Pregunta
      */
     @PostMapping
     public ResponseEntity<?> crearPregunta(@RequestBody AltaPreguntaRequestDTO request) {
-        try {
-            Competencia competencia = request.getIdCompetencia() == null ? null
-                    : Competencia.builder().id(request.getIdCompetencia()).build();
-            Factor factor = request.getIdFactor() == null ? null
-                    : Factor.builder().id(request.getIdFactor()).build();
-            ConjuntoOpciones conjunto = request.getIdConjuntoOpciones() == null ? null
-                    : ConjuntoOpciones.builder().id(request.getIdConjuntoOpciones()).build();
-            List<OpcionRespuesta> opciones = request.getPonderaciones() == null ? null
-                    : request.getPonderaciones().stream()
-                            .map(p -> p == null ? null
-                                    : OpcionRespuesta.builder().orden(p.getOrden()).puntaje(p.getPuntaje()).build())
-                            .toList();
+        Competencia competencia = request.getIdCompetencia() == null ? null
+                : Competencia.builder().id(request.getIdCompetencia()).build();
+        Factor factor = request.getIdFactor() == null ? null
+                : Factor.builder().id(request.getIdFactor()).build();
+        ConjuntoOpciones conjunto = request.getIdConjuntoOpciones() == null ? null
+                : ConjuntoOpciones.builder().id(request.getIdConjuntoOpciones()).build();
+        List<OpcionRespuesta> opciones = request.getPonderaciones() == null ? null
+                : request.getPonderaciones().stream()
+                        .map(p -> p == null ? null
+                                : OpcionRespuesta.builder().orden(p.getOrden()).puntaje(p.getPuntaje()).build())
+                        .toList();
 
-            Pregunta creada = gestorPreguntas.darDeAltaPregunta(
-                    competencia, factor, request.getNombre(), request.getEnunciado(),
-                    request.getDescripcion(), opciones, parsearTipo(request.getTipo()), conjunto);
+        Pregunta creada = gestorPreguntas.darDeAltaPregunta(
+                competencia, factor, request.getNombre(), request.getEnunciado(),
+                request.getDescripcion(), opciones, parsearTipo(request.getTipo()), conjunto);
 
-            return ResponseEntity.status(HttpStatus.CREATED).body(Map.of(
-                    "mensaje", "La Pregunta " + creada.getNombre() + " se ha creado correctamente",
-                    "pregunta", toDTO(creada)
-            ));
-        } catch (ReglaNegocioException ex) {
-            return ResponseEntity.badRequest().body(Map.of("errores", ex.getErrores()));
-        }
+        return ResponseEntity.status(HttpStatus.CREATED).body(Map.of(
+                "mensaje", "La Pregunta " + creada.getNombre() + " se ha creado correctamente",
+                "pregunta", toDTO(creada)
+        ));
     }
 
     /**

@@ -96,7 +96,8 @@ El reporte de cobertura de JaCoCo se genera en `api/target/site/jacoco/index.htm
 | **CU 09** | Dar de alta puesto | `POST /api/puestos` |
 | **CU 12 / 13** | Gestionar / Dar de alta competencia | `GET /api/competencias` · `POST /api/competencias` |
 | **CU 16 / 17** | Gestionar / Dar de alta factor | `GET /api/factores` · `POST /api/factores` |
-| **CU 20 / 21 / 22 / 23** | Gestionar, alta, modificar y baja de pregunta | `GET /api/preguntas` · `POST` · `PUT /{id}` · `DELETE /{id}` |
+| **CU 20** | Gestionar preguntas por uno o más criterios | `GET /api/preguntas?competencia=proy&factor=alcance&nombrePregunta=wbs` |
+| **CU 21** | Dar de alta una pregunta con ponderaciones | `POST /api/preguntas` |
 | **CU 21** | Factores de la competencia elegida (pantalla de alta de pregunta) | `GET /api/preguntas/factores?idCompetencia=` |
 | **CU 24 / 29** | Gestionar y dar de alta opciones de respuesta | `GET /api/opciones-respuesta?nombre=` · `POST /api/opciones-respuesta` |
 | **CU 25** | Evaluar candidatos (generar claves y cuestionarios) | `POST /api/evaluaciones` |
@@ -105,8 +106,10 @@ El reporte de cobertura de JaCoCo se genera en `api/target/site/jacoco/index.htm
 
 ---
 
-## Notas de Diseño: Preguntas y Opciones de Respuesta (CU 21, CU 24 y CU 29)
+## Preguntas y opciones de respuesta (CU 20, CU 21, CU 24 y CU 29)
 
+- En `/preguntas` se busca por fragmentos de competencia, factor o nombre. **Nuevo** abre el alta y, al guardar, actualiza la grilla. La modificación y la baja (CU 22 y CU 23) quedan pendientes.
+- La [guía de integración y pruebas](api/src/test/CU020.md) describe los datos esperados y las diferencias con el esquema anterior.
 - **Pantallas:** `/preguntas/nueva` (CU 21), `/opciones-respuesta` (CU 24) y `/opciones-respuesta/nueva` (CU 29).
 - **Tablas `conjunto_opciones` e `item_conjunto`:** no figuran en el DER. Guardan las opciones de respuesta reutilizables que se administran en CU 24 y CU 29. `opcion_respuesta` conserva las opciones ya ponderadas de cada pregunta.
 - **`GestorPreguntas.darDeAltaPregunta`:** recibe un parámetro `conjunto` que no está en el diagrama, para guardar en `pregunta.id_conjunto_opciones` de qué opción de respuesta se partió. Sirve para saber si una opción está en uso.

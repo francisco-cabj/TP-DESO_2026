@@ -105,6 +105,12 @@ export default function AppShell({ children }: { children: ReactNode }) {
               Puestos
             </Link>
             <Link
+              href="/preguntas"
+              className="px-3 py-1.5 rounded-md text-slate-300 hover:text-white hover:bg-slate-800 transition-colors"
+            >
+              Preguntas
+            </Link>
+            <Link
               href="/preguntas/nueva"
               className="px-3 py-1.5 rounded-md text-slate-300 hover:text-white hover:bg-slate-800 transition-colors"
             >

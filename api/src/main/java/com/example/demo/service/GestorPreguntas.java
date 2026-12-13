@@ -2,6 +2,7 @@ package com.example.demo.service;
 
 import com.example.demo.dao.DAOFactory;
 import com.example.demo.dao.PreguntaDAO;
+import com.example.demo.dto.PreguntaResumenDTO;
 import com.example.demo.exception.ReglaNegocioException;
 import com.example.demo.model.Competencia;
 import com.example.demo.model.ConjuntoOpciones;
@@ -28,7 +29,7 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 /**
- * Gestión de preguntas: CU 021 (alta) y búsqueda de preguntas del diagrama de clases.
+ * Gestión de preguntas, búsquedas del CU 020 y alta del CU 021.
  */
 @Service
 @RequiredArgsConstructor
@@ -259,5 +260,38 @@ public class GestorPreguntas {
 
     private String normalizar(String texto) {
         return texto.trim().toUpperCase();
+    }
+
+    /** CU 020. Busca las preguntas para la grilla con al menos un criterio. */
+    @Transactional(readOnly = true)
+    public List<PreguntaResumenDTO> buscarPreguntaPorTexto(String competencia, String factor, String nombrePregunta) {
+        String filtroCompetencia = normalizarFiltro(competencia);
+        String filtroFactor = normalizarFiltro(factor);
+        String filtroPregunta = normalizarFiltro(nombrePregunta);
+
+        if (filtroCompetencia == null && filtroFactor == null && filtroPregunta == null) {
+            throw new ReglaNegocioException("Debe ingresar al menos un criterio de búsqueda.");
+        }
+
+        return daoFactory.crearPreguntaDAO()
+                .buscarPreguntaPorTexto(filtroCompetencia, filtroFactor, filtroPregunta)
+                .stream()
+                .map(pregunta -> toResumenDTO(pregunta))
+                .toList();
+    }
+
+    private String normalizarFiltro(String valor) {
+        return valor == null || valor.isBlank() ? null : valor.strip();
+    }
+
+    private PreguntaResumenDTO toResumenDTO(Pregunta pregunta) {
+        Factor factor = pregunta.getFactor();
+        return PreguntaResumenDTO.builder()
+                .id(pregunta.getId())
+                .nombre(pregunta.getNombre())
+                .enunciado(pregunta.getEnunciado())
+                .nombreFactor(factor.getNombre())
+                .nombreCompetencia(factor.getCompetencia().getNombre())
+                .build();
     }
 }

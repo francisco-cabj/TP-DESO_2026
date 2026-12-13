@@ -457,16 +457,19 @@ export interface OpcionRespuestaDTO {
   orden: number;
 }
 
-export interface PreguntaDTO {
+export interface PreguntaResumenDTO {
   id: number;
   nombre: string;
   enunciado: string;
+  nombreCompetencia: string;
+  nombreFactor: string;
+}
+
+export interface PreguntaDTO extends PreguntaResumenDTO {
   descripcion: string | null;
   tipo: TipoPregunta;
   idCompetencia: number;
-  nombreCompetencia: string;
   idFactor: number;
-  nombreFactor: string;
   idConjuntoOpciones: number;
   nombreConjuntoOpciones: string;
   opciones: OpcionRespuestaDTO[];
@@ -514,4 +517,32 @@ export async function crearPregunta(payload: AltaPreguntaRequestDTO): Promise<Al
     body: JSON.stringify(payload),
   });
   return handleResponse<AltaPreguntaResponse>(res);
+}
+
+export interface FiltrosPregunta {
+  competencia?: string;
+  factor?: string;
+  nombrePregunta?: string;
+}
+
+// --- CU 020: Gestionar preguntas ---
+
+export async function buscarPreguntas(filtros: FiltrosPregunta = {}): Promise<PreguntaResumenDTO[]> {
+  const competencia = filtros.competencia?.trim();
+  const factor = filtros.factor?.trim();
+  const nombrePregunta = filtros.nombrePregunta?.trim();
+
+  const params = new URLSearchParams();
+  if (competencia) params.set("competencia", competencia);
+  if (factor) params.set("factor", factor);
+  if (nombrePregunta) params.set("nombrePregunta", nombrePregunta);
+
+  if (params.size === 0) {
+    throw new ApiError(["Debe ingresar al menos un criterio de búsqueda."]);
+  }
+
+  const res = await fetch(`${API_BASE_URL}/preguntas?${params.toString()}`, {
+    cache: "no-store",
+  });
+  return handleResponse<PreguntaResumenDTO[]>(res);
 }

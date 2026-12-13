@@ -143,65 +143,54 @@ VALUES
     (2, 'NO', (SELECT id_conjunto_opciones FROM conjunto_opciones WHERE nombre = 'SI / NO' AND activo))
 ON CONFLICT DO NOTHING;
 
-INSERT INTO pregunta (nombre, enunciado, descripcion, tipo, activo, id_factor, id_conjunto_opciones)
-VALUES
-    ('WBS EN LA DEFINICIÓN DEL ALCANCE', 'LA WBS FORMA PARTE DE LA DEFINICIÓN DEL ALCANCE DEL PROYECTO.', 'SE EVALÚA SI LA ESTRUCTURA DE DESGLOSE DEL TRABAJO SE ELABORA AL DEFINIR EL ALCANCE.', 'VERDADERO_FALSO', TRUE,
-        (SELECT id_factor FROM factor WHERE nombre = 'GESTIÓN DEL ALCANCE'),
-        (SELECT id_conjunto_opciones FROM conjunto_opciones WHERE nombre = 'VERDADERO / FALSO' AND activo)),
-    ('LÍNEA BASE DE REQUERIMIENTOS', '¿SE DEFINE UNA LÍNEA BASE DE REQUERIMIENTOS AL DEFINIR EL ALCANCE?', NULL, 'OPCION_MULTIPLE', TRUE,
-        (SELECT id_factor FROM factor WHERE nombre = 'GESTIÓN DEL ALCANCE'),
-        (SELECT id_conjunto_opciones FROM conjunto_opciones WHERE nombre = 'SI / NO' AND activo)),
-    ('VALOR GANADO Y COSTO FINAL', 'EL VALOR GANADO PERMITE PREDECIR EL COSTO FINAL DEL PROYECTO.', 'SE EVALÚA EL USO DE LA METODOLOGÍA DE VALOR GANADO PARA ANTICIPAR DESVÍOS DE COSTO.', 'VERDADERO_FALSO', TRUE,
-        (SELECT id_factor FROM factor WHERE nombre = 'GESTIÓN DEL TIEMPO'),
-        (SELECT id_conjunto_opciones FROM conjunto_opciones WHERE nombre = 'VERDADERO / FALSO' AND activo)),
-    ('ACTUALIZACIÓN DEL CRONOGRAMA', '¿CON QUÉ FRECUENCIA SE ACTUALIZA EL CRONOGRAMA CON EL AVANCE REAL?', NULL, 'ESCALA', TRUE,
-        (SELECT id_factor FROM factor WHERE nombre = 'GESTIÓN DEL TIEMPO'),
-        (SELECT id_conjunto_opciones FROM conjunto_opciones WHERE nombre = 'ESCALA DE FRECUENCIA' AND activo)),
-    ('COHERENCIA ENTRE DISCURSO Y ACCIÓN', '¿CÓMO EVALÚA LA COHERENCIA ENTRE LO QUE USTED DICE Y LO QUE HACE?', 'SE CONSIDERA LA CONSISTENCIA ENTRE LOS COMPROMISOS ASUMIDOS Y LA CONDUCTA OBSERVADA.', 'ESCALA', TRUE,
-        (SELECT id_factor FROM factor WHERE nombre = 'CREDIBILIDAD'),
-        (SELECT id_conjunto_opciones FROM conjunto_opciones WHERE nombre = 'ESCALA DE CALIDAD' AND activo)),
-    ('INFORMA RIESGOS A TIEMPO', 'INFORMO A TIEMPO LOS RIESGOS Y DESVÍOS DEL PROYECTO A MIS PARES Y SUPERIORES.', 'SE EVALÚA LA TRANSPARENCIA EN LA COMUNICACIÓN DE PROBLEMAS.', 'VERDADERO_FALSO', TRUE,
-        (SELECT id_factor FROM factor WHERE nombre = 'CREDIBILIDAD'),
-        (SELECT id_conjunto_opciones FROM conjunto_opciones WHERE nombre = 'VERDADERO / FALSO' AND activo)),
-    ('ANTEPONE EL OBJETIVO DEL EQUIPO', '¿CON QUÉ FRECUENCIA ANTEPONE LOS OBJETIVOS DEL EQUIPO A SUS INTERESES INDIVIDUALES?', 'SE EVALÚA LA RESPONSABILIDAD SOBRE LOS RESULTADOS COLECTIVOS.', 'ESCALA', TRUE,
-        (SELECT id_factor FROM factor WHERE nombre = 'COMPROMISO'),
-        (SELECT id_conjunto_opciones FROM conjunto_opciones WHERE nombre = 'ESCALA DE FRECUENCIA' AND activo)),
-    ('PARTICIPACIÓN EN PROYECTOS ESTRATÉGICOS', '¿SE OFRECE PARA PARTICIPAR EN PROYECTOS ESTRATÉGICOS DE LA ORGANIZACIÓN?', NULL, 'OPCION_MULTIPLE', TRUE,
-        (SELECT id_factor FROM factor WHERE nombre = 'COMPROMISO'),
-        (SELECT id_conjunto_opciones FROM conjunto_opciones WHERE nombre = 'SI / NO' AND activo))
-ON CONFLICT DO NOTHING;
-
-INSERT INTO opcion_respuesta (texto, orden, puntaje, activo, id_pregunta)
-VALUES
-    -- WBS EN LA DEFINICIÓN DEL ALCANCE (VERDADERO / FALSO)
-    ('VERDADERO', 1, 10, TRUE, (SELECT p.id_pregunta FROM pregunta p JOIN factor f ON f.id_factor = p.id_factor WHERE p.nombre = 'WBS EN LA DEFINICIÓN DEL ALCANCE' AND f.nombre = 'GESTIÓN DEL ALCANCE' AND p.activo)),
-    ('FALSO', 2, 0, TRUE, (SELECT p.id_pregunta FROM pregunta p JOIN factor f ON f.id_factor = p.id_factor WHERE p.nombre = 'WBS EN LA DEFINICIÓN DEL ALCANCE' AND f.nombre = 'GESTIÓN DEL ALCANCE' AND p.activo)),
-    -- LÍNEA BASE DE REQUERIMIENTOS (SI / NO)
-    ('SÍ', 1, 10, TRUE, (SELECT p.id_pregunta FROM pregunta p JOIN factor f ON f.id_factor = p.id_factor WHERE p.nombre = 'LÍNEA BASE DE REQUERIMIENTOS' AND f.nombre = 'GESTIÓN DEL ALCANCE' AND p.activo)),
-    ('NO', 2, 0, TRUE, (SELECT p.id_pregunta FROM pregunta p JOIN factor f ON f.id_factor = p.id_factor WHERE p.nombre = 'LÍNEA BASE DE REQUERIMIENTOS' AND f.nombre = 'GESTIÓN DEL ALCANCE' AND p.activo)),
-    -- VALOR GANADO Y COSTO FINAL (VERDADERO / FALSO)
-    ('VERDADERO', 1, 10, TRUE, (SELECT p.id_pregunta FROM pregunta p JOIN factor f ON f.id_factor = p.id_factor WHERE p.nombre = 'VALOR GANADO Y COSTO FINAL' AND f.nombre = 'GESTIÓN DEL TIEMPO' AND p.activo)),
-    ('FALSO', 2, 0, TRUE, (SELECT p.id_pregunta FROM pregunta p JOIN factor f ON f.id_factor = p.id_factor WHERE p.nombre = 'VALOR GANADO Y COSTO FINAL' AND f.nombre = 'GESTIÓN DEL TIEMPO' AND p.activo)),
-    -- ACTUALIZACIÓN DEL CRONOGRAMA (ESCALA DE FRECUENCIA)
-    ('NUNCA', 1, 0, TRUE, (SELECT p.id_pregunta FROM pregunta p JOIN factor f ON f.id_factor = p.id_factor WHERE p.nombre = 'ACTUALIZACIÓN DEL CRONOGRAMA' AND f.nombre = 'GESTIÓN DEL TIEMPO' AND p.activo)),
-    ('A VECES', 2, 2, TRUE, (SELECT p.id_pregunta FROM pregunta p JOIN factor f ON f.id_factor = p.id_factor WHERE p.nombre = 'ACTUALIZACIÓN DEL CRONOGRAMA' AND f.nombre = 'GESTIÓN DEL TIEMPO' AND p.activo)),
-    ('CASI SIEMPRE', 3, 3, TRUE, (SELECT p.id_pregunta FROM pregunta p JOIN factor f ON f.id_factor = p.id_factor WHERE p.nombre = 'ACTUALIZACIÓN DEL CRONOGRAMA' AND f.nombre = 'GESTIÓN DEL TIEMPO' AND p.activo)),
-    ('SIEMPRE', 4, 5, TRUE, (SELECT p.id_pregunta FROM pregunta p JOIN factor f ON f.id_factor = p.id_factor WHERE p.nombre = 'ACTUALIZACIÓN DEL CRONOGRAMA' AND f.nombre = 'GESTIÓN DEL TIEMPO' AND p.activo)),
-    -- COHERENCIA ENTRE DISCURSO Y ACCIÓN (ESCALA DE CALIDAD)
-    ('MALO', 1, 0, TRUE, (SELECT p.id_pregunta FROM pregunta p JOIN factor f ON f.id_factor = p.id_factor WHERE p.nombre = 'COHERENCIA ENTRE DISCURSO Y ACCIÓN' AND f.nombre = 'CREDIBILIDAD' AND p.activo)),
-    ('REGULAR', 2, 1, TRUE, (SELECT p.id_pregunta FROM pregunta p JOIN factor f ON f.id_factor = p.id_factor WHERE p.nombre = 'COHERENCIA ENTRE DISCURSO Y ACCIÓN' AND f.nombre = 'CREDIBILIDAD' AND p.activo)),
-    ('BUENO', 3, 2, TRUE, (SELECT p.id_pregunta FROM pregunta p JOIN factor f ON f.id_factor = p.id_factor WHERE p.nombre = 'COHERENCIA ENTRE DISCURSO Y ACCIÓN' AND f.nombre = 'CREDIBILIDAD' AND p.activo)),
-    ('MUY BUENO', 4, 3, TRUE, (SELECT p.id_pregunta FROM pregunta p JOIN factor f ON f.id_factor = p.id_factor WHERE p.nombre = 'COHERENCIA ENTRE DISCURSO Y ACCIÓN' AND f.nombre = 'CREDIBILIDAD' AND p.activo)),
-    ('EXCELENTE', 5, 4, TRUE, (SELECT p.id_pregunta FROM pregunta p JOIN factor f ON f.id_factor = p.id_factor WHERE p.nombre = 'COHERENCIA ENTRE DISCURSO Y ACCIÓN' AND f.nombre = 'CREDIBILIDAD' AND p.activo)),
-    -- INFORMA RIESGOS A TIEMPO (VERDADERO / FALSO)
-    ('VERDADERO', 1, 10, TRUE, (SELECT p.id_pregunta FROM pregunta p JOIN factor f ON f.id_factor = p.id_factor WHERE p.nombre = 'INFORMA RIESGOS A TIEMPO' AND f.nombre = 'CREDIBILIDAD' AND p.activo)),
-    ('FALSO', 2, 0, TRUE, (SELECT p.id_pregunta FROM pregunta p JOIN factor f ON f.id_factor = p.id_factor WHERE p.nombre = 'INFORMA RIESGOS A TIEMPO' AND f.nombre = 'CREDIBILIDAD' AND p.activo)),
-    -- ANTEPONE EL OBJETIVO DEL EQUIPO (ESCALA DE FRECUENCIA)
-    ('NUNCA', 1, 0, TRUE, (SELECT p.id_pregunta FROM pregunta p JOIN factor f ON f.id_factor = p.id_factor WHERE p.nombre = 'ANTEPONE EL OBJETIVO DEL EQUIPO' AND f.nombre = 'COMPROMISO' AND p.activo)),
-    ('A VECES', 2, 2, TRUE, (SELECT p.id_pregunta FROM pregunta p JOIN factor f ON f.id_factor = p.id_factor WHERE p.nombre = 'ANTEPONE EL OBJETIVO DEL EQUIPO' AND f.nombre = 'COMPROMISO' AND p.activo)),
-    ('CASI SIEMPRE', 3, 3, TRUE, (SELECT p.id_pregunta FROM pregunta p JOIN factor f ON f.id_factor = p.id_factor WHERE p.nombre = 'ANTEPONE EL OBJETIVO DEL EQUIPO' AND f.nombre = 'COMPROMISO' AND p.activo)),
-    ('SIEMPRE', 4, 5, TRUE, (SELECT p.id_pregunta FROM pregunta p JOIN factor f ON f.id_factor = p.id_factor WHERE p.nombre = 'ANTEPONE EL OBJETIVO DEL EQUIPO' AND f.nombre = 'COMPROMISO' AND p.activo)),
-    -- PARTICIPACIÓN EN PROYECTOS ESTRATÉGICOS (SI / NO)
-    ('SÍ', 1, 10, TRUE, (SELECT p.id_pregunta FROM pregunta p JOIN factor f ON f.id_factor = p.id_factor WHERE p.nombre = 'PARTICIPACIÓN EN PROYECTOS ESTRATÉGICOS' AND f.nombre = 'COMPROMISO' AND p.activo)),
-    ('NO', 2, 0, TRUE, (SELECT p.id_pregunta FROM pregunta p JOIN factor f ON f.id_factor = p.id_factor WHERE p.nombre = 'PARTICIPACIÓN EN PROYECTOS ESTRATÉGICOS' AND f.nombre = 'COMPROMISO' AND p.activo))
-ON CONFLICT DO NOTHING;
+-- Solo las preguntas creadas en esta ejecución reciben opciones. Si se vuelve a
+-- cargar el seed, se respetan las bajas y las ponderaciones que editó el consultor.
+WITH iniciales (factor, nombre, enunciado, descripcion, tipo, conjunto, puntajes) AS (
+    VALUES
+        ('GESTIÓN DEL ALCANCE', 'WBS EN LA DEFINICIÓN DEL ALCANCE',
+         'LA WBS FORMA PARTE DE LA DEFINICIÓN DEL ALCANCE DEL PROYECTO.',
+         'SE EVALÚA SI LA ESTRUCTURA DE DESGLOSE DEL TRABAJO SE ELABORA AL DEFINIR EL ALCANCE.', 'VERDADERO_FALSO', 'VERDADERO / FALSO', ARRAY[10, 0]),
+        ('GESTIÓN DEL ALCANCE', 'LÍNEA BASE DE REQUERIMIENTOS',
+         '¿SE DEFINE UNA LÍNEA BASE DE REQUERIMIENTOS AL DEFINIR EL ALCANCE?',
+         NULL, 'OPCION_MULTIPLE', 'SI / NO', ARRAY[10, 0]),
+        ('GESTIÓN DEL TIEMPO', 'VALOR GANADO Y COSTO FINAL',
+         'EL VALOR GANADO PERMITE PREDECIR EL COSTO FINAL DEL PROYECTO.',
+         'SE EVALÚA EL USO DE LA METODOLOGÍA DE VALOR GANADO PARA ANTICIPAR DESVÍOS DE COSTO.', 'VERDADERO_FALSO', 'VERDADERO / FALSO', ARRAY[10, 0]),
+        ('GESTIÓN DEL TIEMPO', 'ACTUALIZACIÓN DEL CRONOGRAMA',
+         '¿CON QUÉ FRECUENCIA SE ACTUALIZA EL CRONOGRAMA CON EL AVANCE REAL?',
+         NULL, 'ESCALA', 'ESCALA DE FRECUENCIA', ARRAY[0, 2, 3, 5]),
+        ('CREDIBILIDAD', 'COHERENCIA ENTRE DISCURSO Y ACCIÓN',
+         '¿CÓMO EVALÚA LA COHERENCIA ENTRE LO QUE USTED DICE Y LO QUE HACE?',
+         'SE CONSIDERA LA CONSISTENCIA ENTRE LOS COMPROMISOS ASUMIDOS Y LA CONDUCTA OBSERVADA.', 'ESCALA', 'ESCALA DE CALIDAD', ARRAY[0, 1, 2, 3, 4]),
+        ('CREDIBILIDAD', 'INFORMA RIESGOS A TIEMPO',
+         'INFORMO A TIEMPO LOS RIESGOS Y DESVÍOS DEL PROYECTO A MIS PARES Y SUPERIORES.',
+         'SE EVALÚA LA TRANSPARENCIA EN LA COMUNICACIÓN DE PROBLEMAS.', 'VERDADERO_FALSO', 'VERDADERO / FALSO', ARRAY[10, 0]),
+        ('COMPROMISO', 'ANTEPONE EL OBJETIVO DEL EQUIPO',
+         '¿CON QUÉ FRECUENCIA ANTEPONE LOS OBJETIVOS DEL EQUIPO A SUS INTERESES INDIVIDUALES?',
+         'SE EVALÚA LA RESPONSABILIDAD SOBRE LOS RESULTADOS COLECTIVOS.', 'ESCALA', 'ESCALA DE FRECUENCIA', ARRAY[0, 2, 3, 5]),
+        ('COMPROMISO', 'PARTICIPACIÓN EN PROYECTOS ESTRATÉGICOS',
+         '¿SE OFRECE PARA PARTICIPAR EN PROYECTOS ESTRATÉGICOS DE LA ORGANIZACIÓN?',
+         NULL, 'OPCION_MULTIPLE', 'SI / NO', ARRAY[10, 0])
+), datos AS (
+    SELECT i.*, f.id_factor, c.id_conjunto_opciones
+    FROM iniciales i
+    JOIN factor f ON f.nombre = i.factor AND f.activo
+    JOIN competencia comp ON comp.id_competencia = f.id_competencia AND comp.activo
+    JOIN conjunto_opciones c ON c.nombre = i.conjunto AND c.activo
+), nuevas AS (
+    INSERT INTO pregunta (nombre, enunciado, descripcion, tipo, id_factor, id_conjunto_opciones)
+    SELECT d.nombre, d.enunciado, d.descripcion, d.tipo, d.id_factor, d.id_conjunto_opciones
+    FROM datos d
+    WHERE NOT EXISTS (
+        SELECT 1 FROM pregunta p
+        WHERE p.id_factor = d.id_factor
+          AND (UPPER(BTRIM(p.nombre)) = d.nombre OR UPPER(BTRIM(p.enunciado)) = d.enunciado)
+    )
+    ON CONFLICT DO NOTHING
+    RETURNING id_pregunta, id_factor, nombre, id_conjunto_opciones
+)
+INSERT INTO opcion_respuesta (texto, orden, puntaje, id_pregunta)
+SELECT item.descripcion, item.orden, d.puntajes[item.orden], n.id_pregunta
+FROM nuevas n
+JOIN datos d ON d.id_factor = n.id_factor AND d.nombre = n.nombre
+JOIN item_conjunto item ON item.id_conjunto_opciones = n.id_conjunto_opciones;

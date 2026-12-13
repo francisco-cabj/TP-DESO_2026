@@ -20,4 +20,7 @@ public interface PreguntaDAO {
     List<Pregunta> buscarPregunta(Competencia competencia, Factor factor, String nombrePregunta);
     boolean existePorNombreEnFactor(Long idFactor, String nombre);
     boolean existePorEnunciadoEnFactor(Long idFactor, String enunciado);
+
+    /** Busca preguntas activas por coincidencia parcial de los nombres (CU 020). */
+    List<Pregunta> buscarPreguntaPorTexto(String competencia, String factor, String nombrePregunta);
 }
