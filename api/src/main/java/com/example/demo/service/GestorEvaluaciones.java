@@ -50,8 +50,8 @@ public class GestorEvaluaciones {
         this.estrategiaExportacion = estrategiaExportacion;
     }
 
-    /**
-     * CU 025 - Pasos 2 y 3: Búsqueda de candidatos por apellido, nombre y/o número.
+    /*
+      Búsqueda de candidatos por apellido, nombre y/o número.
      */
     public List<CandidatoEvaluacionDTO> buscarCandidatos(String apellido, String nombre, Long nroCandidato) {
         return candidatoDAO.buscarCandidatos(apellido, nombre, nroCandidato).stream()
@@ -59,9 +59,9 @@ public class GestorEvaluaciones {
                 .toList();
     }
 
-    /**
-     * CU 025 - Paso 6 (Flujo 6.A): Verifica mediante Patrón State si algún candidato
-     * tiene un cuestionario en estado ACTIVO o EN_CURSO.
+    /*
+      Verificacion mediante Patrón State de si algún candidato
+      tiene un cuestionario en estado ACTIVO o EN_CURSO.
      */
     public ValidacionCandidatosDTO validarCandidatos(List<Long> nrosCandidatos) {
         if (nrosCandidatos == null || nrosCandidatos.isEmpty()) {
@@ -105,9 +105,9 @@ public class GestorEvaluaciones {
                 .build();
     }
 
-    /**
-     * CU 025 - Paso 8 (Flujo 8.A): Verifica que el puesto posea competencias requeridas
-     * y que cada factor activo de cada competencia tenga al menos 2 preguntas activas.
+    /*
+      Verificacion de que el puesto posea competencias requeridas
+      y que cada factor activo de cada competencia tenga al menos 2 preguntas activas.
      */
     public ValidacionPuestoDTO validarPuestoParaEvaluacion(String codigoPuesto) {
         if (codigoPuesto == null || codigoPuesto.isBlank()) {
@@ -184,8 +184,8 @@ public class GestorEvaluaciones {
                 .build();
     }
 
-    /**
-     * CU 025 - Paso 10: Genera claves alfanuméricas de ingreso únicas para los candidatos seleccionados.
+    /*
+     Generacion de claves para los candidatos seleccionados.
      */
     public List<CandidatoClaveDTO> generarClavesAcceso(List<Long> nrosCandidatos) {
         ValidacionCandidatosDTO validacion = validarCandidatos(nrosCandidatos);
@@ -218,9 +218,8 @@ public class GestorEvaluaciones {
         return resultado;
     }
 
-    /**
-     * CU 025 - Pasos 12 y 13: Confirma la evaluación, persiste Evaluación y crea un Cuestionario
-     * en estado ACTIVO (Patrón State) para cada candidato.
+    /*
+      Confirma la evaluación, persiste Evaluación y crea un Cuestionario en estado ACTIVO
      */
     @Transactional
     public EvaluacionCreadaDTO evaluarCandidatos(EvaluarCandidatosRequestDTO request) {
@@ -314,8 +313,8 @@ public class GestorEvaluaciones {
                 .build();
     }
 
-    /**
-     * CU 025 - Paso 15: Exporta la nómina de candidatos y claves usando el Patrón Strategy.
+    /*
+     Exportacion de la lista de candidatos y claves usando el Patrón Strategy.
      */
     @Transactional(readOnly = true)
     public ArchivoExportado exportNominaEvaluacion(Long idEvaluacion, String formato) {
