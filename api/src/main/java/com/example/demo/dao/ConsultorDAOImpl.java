@@ -22,6 +22,14 @@ public class ConsultorDAOImpl implements ConsultorDAO {
     }
 
     @Override
+    public Optional<Consultor> buscarPorNombreUsuario(String nombreUsuario) {
+        if (nombreUsuario == null || nombreUsuario.isBlank()) {
+            return Optional.empty();
+        }
+        return consultorRepository.findByNombreUsuarioIgnoreCase(nombreUsuario);
+    }
+
+    @Override
     public Optional<Consultor> obtenerConsultorPorDefecto() {
         return consultorRepository.findByNombreUsuarioIgnoreCase("ADMIN")
                 .or(consultorRepository::findFirstByOrderByIdAsc);

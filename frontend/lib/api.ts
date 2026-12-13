@@ -178,6 +178,28 @@ export class ApiError extends Error {
   }
 }
 
+export interface ConsultorLoginDTO {
+  usuario: string;
+  password: string;
+}
+
+export interface ConsultorAutenticadoDTO {
+  id: number;
+  usuario: string;
+  tipoAcceso: string;
+}
+
+export async function iniciarSesionConsultor(
+  payload: ConsultorLoginDTO
+): Promise<ConsultorAutenticadoDTO> {
+  const res = await fetch(`${API_BASE_URL}/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  return handleResponse<ConsultorAutenticadoDTO>(res);
+}
+
 async function handleResponse<T>(res: Response): Promise<T> {
   if (!res.ok) {
     try {
