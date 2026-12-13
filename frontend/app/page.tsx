@@ -11,11 +11,77 @@ export default function HomePage() {
           Sistema de Evaluación de Competencias
         </h1>
         <p className="mt-2 text-slate-600 max-w-2xl text-sm sm:text-base">
-          Administrá puestos de trabajo, definí las competencias requeridas con sus puntajes mínimos y emití el orden de mérito de los candidatos evaluados.
+          Administrá competencias y puestos de trabajo, asigná evaluaciones a candidatos con claves de ingreso y emití el orden de mérito.
         </p>
       </section>
 
       <section className="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <Link
+          href="/competencias"
+          className="group bg-white border border-slate-200 rounded-xl p-6 shadow-sm hover:border-blue-400 hover:shadow-md transition-all flex flex-col justify-between"
+        >
+          <div>
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-xs font-mono font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded">
+                CU 012
+              </span>
+              <span className="text-blue-600 text-sm font-medium group-hover:translate-x-0.5 transition-transform">
+                Ingresar →
+              </span>
+            </div>
+            <h2 className="text-lg font-semibold text-slate-900">
+              Gestionar Competencias
+            </h2>
+            <p className="mt-1.5 text-sm text-slate-600">
+              Consultá competencias técnicas y actitudinales activas del catálogo.
+            </p>
+          </div>
+        </Link>
+
+        <Link
+          href="/competencias/nuevo"
+          className="group bg-white border border-slate-200 rounded-xl p-6 shadow-sm hover:border-blue-400 hover:shadow-md transition-all flex flex-col justify-between"
+        >
+          <div>
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-xs font-mono font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded">
+                CU 013
+              </span>
+              <span className="text-blue-600 text-sm font-medium group-hover:translate-x-0.5 transition-transform">
+                Ingresar →
+              </span>
+            </div>
+            <h2 className="text-lg font-semibold text-slate-900">
+              Dar de Alta Competencia
+            </h2>
+            <p className="mt-1.5 text-sm text-slate-600">
+              Registrá nuevas competencias indicando código, tipo y tecnología o comportamiento.
+            </p>
+          </div>
+        </Link>
+
+        <Link
+          href="/evaluaciones/nueva"
+          className="group bg-white border border-slate-200 rounded-xl p-6 shadow-sm hover:border-emerald-400 hover:shadow-md transition-all flex flex-col justify-between"
+        >
+          <div>
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-xs font-mono font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">
+                CU 025
+              </span>
+              <span className="text-emerald-600 text-sm font-medium group-hover:translate-x-0.5 transition-transform">
+                Ingresar →
+              </span>
+            </div>
+            <h2 className="text-lg font-semibold text-slate-900">
+              Evaluar Candidatos
+            </h2>
+            <p className="mt-1.5 text-sm text-slate-600">
+              Armá la nómina de candidatos, validá el puesto, generá claves de ingreso y exportá a Excel.
+            </p>
+          </div>
+        </Link>
+
         <Link
           href="/puestos"
           className="group bg-white border border-slate-200 rounded-xl p-6 shadow-sm hover:border-blue-400 hover:shadow-md transition-all flex flex-col justify-between"

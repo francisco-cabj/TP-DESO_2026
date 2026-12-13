@@ -45,7 +45,7 @@ export default function RootLayout({
               </div>
             </Link>
 
-            <nav className="flex items-center gap-1 sm:gap-2 text-sm">
+            <nav className="flex flex-wrap items-center gap-1 sm:gap-2 text-sm">
               <Link
                 href="/"
                 className="px-3 py-1.5 rounded-md text-slate-300 hover:text-white hover:bg-slate-800 transition-colors"
@@ -53,16 +53,22 @@ export default function RootLayout({
                 Inicio
               </Link>
               <Link
+                href="/competencias"
+                className="px-3 py-1.5 rounded-md text-slate-300 hover:text-white hover:bg-slate-800 transition-colors"
+              >
+                Competencias
+              </Link>
+              <Link
                 href="/puestos"
                 className="px-3 py-1.5 rounded-md text-slate-300 hover:text-white hover:bg-slate-800 transition-colors"
               >
-                Gestionar Puestos
+                Puestos
               </Link>
               <Link
-                href="/puestos/nuevo"
-                className="px-3 py-1.5 rounded-md text-slate-300 hover:text-white hover:bg-slate-800 transition-colors"
+                href="/evaluaciones/nueva"
+                className="px-3 py-1.5 rounded-md bg-emerald-600/20 text-emerald-300 hover:bg-emerald-600 hover:text-white transition-colors font-medium"
               >
-                Alta de Puesto
+                Evaluar Candidatos
               </Link>
               <Link
                 href="/reportes/orden-merito"
