@@ -113,3 +113,17 @@ SELECT setval('evaluacion_id_evaluacion_seq', COALESCE((SELECT MAX(id_evaluacion
 SELECT setval('cuestionario_id_cuestionario_seq', COALESCE((SELECT MAX(id_cuestionario) FROM cuestionario), 1));
 SELECT setval('resultado_id_resultado_seq', COALESCE((SELECT MAX(id_resultado) FROM resultado), 1));
 SELECT setval('resultado_competencia_id_resultado_competencia_seq', COALESCE((SELECT MAX(id_resultado_competencia) FROM resultado_competencia), 1));
+
+INSERT INTO pregunta (id_pregunta, enunciado, activo, id_factor)
+VALUES
+    (1, '¿CÓMO DEFINE LA ESTRUCTURA DE DESGLOSE DEL TRABAJO (WBS) EN UN PROYECTO?', TRUE, (SELECT id_factor FROM factor WHERE nombre = 'GESTIÓN DEL ALCANCE')),
+    (2, '¿QUÉ MECANISMO APLICA ANTE UN CAMBIO DE ALCANCE SOLICITADO POR EL CLIENTE?', TRUE, (SELECT id_factor FROM factor WHERE nombre = 'GESTIÓN DEL ALCANCE')),
+    (3, '¿CÓMO ESTIMA LA DURACIÓN DE ACTIVIDADES CON INCERTIDUMBRE?', TRUE, (SELECT id_factor FROM factor WHERE nombre = 'GESTIÓN DEL TIEMPO')),
+    (4, '¿CÓMO INTERPRETA UN ÍNDICE DE DESEMPEÑO DEL CRONOGRAMA (SPI) MENOR A 1?', TRUE, (SELECT id_factor FROM factor WHERE nombre = 'GESTIÓN DEL TIEMPO')),
+    (5, '¿CÓMO ACTÚA SI DETECTA UN ERROR PROPIO QUE AFECTA UNA ENTREGA?', TRUE, (SELECT id_factor FROM factor WHERE nombre = 'CREDIBILIDAD')),
+    (6, '¿QUÉ PRIORIZA AL COMUNICAR AVANCES A UN CLIENTE O LÍDER?', TRUE, (SELECT id_factor FROM factor WHERE nombre = 'CREDIBILIDAD')),
+    (7, '¿CÓMO RESPONDE CUANDO EL EQUIPO ENFRENTA UN PLAZO CRÍTICO?', TRUE, (SELECT id_factor FROM factor WHERE nombre = 'COMPROMISO')),
+    (8, '¿DE QUÉ MANERA CONTRIBUYE AL CUMPLIMIENTO DE LOS OBJETIVOS DEL EQUIPO?', TRUE, (SELECT id_factor FROM factor WHERE nombre = 'COMPROMISO'))
+ON CONFLICT (id_pregunta) DO NOTHING;
+
+SELECT setval('pregunta_id_pregunta_seq', COALESCE((SELECT MAX(id_pregunta) FROM pregunta), 1));
