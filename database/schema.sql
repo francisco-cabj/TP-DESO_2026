@@ -107,3 +107,10 @@ CREATE TABLE IF NOT EXISTS resultado_competencia (
     id_resultado BIGINT NOT NULL REFERENCES resultado(id_resultado),
     id_competencia BIGINT NOT NULL REFERENCES competencia(id_competencia)
 );
+
+CREATE TABLE IF NOT EXISTS pregunta (
+    id_pregunta BIGSERIAL PRIMARY KEY,
+    enunciado VARCHAR(500) NOT NULL,
+    activo BOOLEAN NOT NULL DEFAULT TRUE,
+    id_factor BIGINT NOT NULL REFERENCES factor(id_factor)
+);
