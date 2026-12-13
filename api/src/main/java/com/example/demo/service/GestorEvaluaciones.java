@@ -164,7 +164,6 @@ public class GestorEvaluaciones {
                 evaluables.add(CompetenciaRequeridaDTO.builder()
                         .idCompetencia(comp.getId())
                         .nombreCompetencia(comp.getNombre())
-                        .tipoCompetencia(comp.getTipo())
                         .puntajeMinimo(cr.getPuntajeMinimo())
                         .build());
             }
