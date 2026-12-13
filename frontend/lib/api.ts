@@ -102,8 +102,6 @@ export interface OrdenMeritoDTO {
   otrosEstados: Record<string, CandidatoOrdenMeritoDTO[]>;
 }
 
-// --- DTOs CU 025 (Evaluar Candidatos) ---
-
 export interface CandidatoEvaluacionDTO {
   nroCandidato: number;
   apellido: string;
