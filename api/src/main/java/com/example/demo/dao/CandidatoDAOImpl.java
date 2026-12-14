@@ -14,7 +14,7 @@ public class CandidatoDAOImpl implements CandidatoDAO {
     private final CandidatoRepository candidatoRepository;
 
    @Override
-public List<Candidato> buscarCandidatos(String apellido, String nombre, Integer nroCandidato) {
+public List<Candidato> buscarCandidatos(String apellido, String nombre, Long nroCandidato) {
     String filtroApellido = (apellido == null) ? "" : apellido.trim();
     String filtroNombre = (nombre == null) ? "" : nombre.trim();
     return candidatoRepository.buscarActivos(filtroApellido, filtroNombre, nroCandidato);
