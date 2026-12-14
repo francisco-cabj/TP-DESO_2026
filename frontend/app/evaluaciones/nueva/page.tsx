@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, FormEvent } from "react";
+import { useEffect, useState, useCallback, FormEvent } from "react";
 import Link from "next/link";
 import {
   buscarCandidatosEvaluacion,
@@ -44,7 +44,17 @@ export default function EvaluarCandidatosPage() {
   // Resultado creado y exportación
   const [evaluacionCreada, setEvaluacionCreada] = useState<EvaluacionCreadaDTO | null>(null);
 
-  async function cargarCandidatosIniciales() {
+  const manejarError = useCallback((err: unknown) => {
+    if (err instanceof ApiError) {
+      setErrores(err.errores);
+    } else {
+      setErrores([
+        "No se pudo conectar con el servidor. Verificá que el backend esté corriendo en http://localhost:8080.",
+      ]);
+    }
+  }, []);
+
+  const cargarCandidatosIniciales = useCallback(async () => {
     setCargando(true);
     setErrores([]);
     try {
@@ -55,21 +65,32 @@ export default function EvaluarCandidatosPage() {
     } finally {
       setCargando(false);
     }
-  }
+  }, [manejarError]);
+
+  const reiniciarFormulario = useCallback(() => {
+    setPaso(1);
+    setErrores([]);
+    setApellidoFiltro("");
+    setNombreFiltro("");
+    setNroFiltro("");
+    setSeleccionados([]);
+    setBloqueados([]);
+    setCodigoPuestoSel("");
+    setValidacionPuesto(null);
+    setNombreEvaluacion("");
+    setCandidatosConClave([]);
+    setEvaluacionCreada(null);
+    cargarCandidatosIniciales();
+  }, [cargarCandidatosIniciales]);
 
   useEffect(() => {
     cargarCandidatosIniciales();
-  }, []);
+  }, [cargarCandidatosIniciales]);
 
-  function manejarError(err: unknown) {
-    if (err instanceof ApiError) {
-      setErrores(err.errores);
-    } else {
-      setErrores([
-        "No se pudo conectar con el servidor. Verificá que el backend esté corriendo en http://localhost:8080.",
-      ]);
-    }
-  }
+  useEffect(() => {
+    window.addEventListener("evaluacion:reset", reiniciarFormulario);
+    return () => window.removeEventListener("evaluacion:reset", reiniciarFormulario);
+  }, [reiniciarFormulario]);
 
   async function handleBuscarCandidatos(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -241,7 +262,6 @@ export default function EvaluarCandidatosPage() {
         ))}
       </div>
 
-      
       {errores.length > 0 && (
         <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800 space-y-2">
           <p className="font-semibold">No se pudo avanzar:</p>
@@ -251,7 +271,7 @@ export default function EvaluarCandidatosPage() {
             ))}
           </ul>
 
-          {/*candidatos con cuestionario ACTIVO / EN_CURSO */}
+          {/* Candidatos con cuestionario ACTIVO / EN_CURSO */}
           {bloqueados.length > 0 && (
             <div className="pt-2 space-y-2">
               <div className="overflow-x-auto rounded-lg border border-red-200 bg-white">
@@ -326,8 +346,7 @@ export default function EvaluarCandidatosPage() {
         </div>
       )}
 
-      {// Selección de candidatos      
-      }
+      {/* Selección de candidatos */}
       {paso === 1 && (
         <div className="space-y-6">
           <form
@@ -450,8 +469,7 @@ export default function EvaluarCandidatosPage() {
               </div>
             </div>
 
-            {// Candidatos a evaluar
-            }
+            {/* Candidatos a evaluar */}
             <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden flex flex-col justify-between">
               <div>
                 <div className="px-4 py-3 bg-blue-50/70 border-b border-blue-100 flex items-center justify-between">
@@ -524,8 +542,7 @@ export default function EvaluarCandidatosPage() {
         </div>
       )}
 
-      {//seleccion de puesto 
-      }
+      {/* Selección de puesto */}
       {paso === 2 && (
         <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm space-y-5">
           <div>
@@ -619,8 +636,7 @@ export default function EvaluarCandidatosPage() {
         </div>
       )}
 
-      {// Claves de ingreso
-      }
+      {/* Claves de ingreso */}
       {paso === 3 && validacionPuesto && (
         <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-200 pb-4">
@@ -732,9 +748,8 @@ export default function EvaluarCandidatosPage() {
           </div>
         </div>
       )}
-  
-      { //Exportación
-      }
+
+      {/* Exportación */}
       {paso === 4 && evaluacionCreada && (
         <div className="bg-white border border-emerald-200 rounded-xl p-6 shadow-sm space-y-6">
           <div className="rounded-lg bg-emerald-50 border border-emerald-200 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -810,7 +825,14 @@ export default function EvaluarCandidatosPage() {
             </table>
           </div>
 
-          <div className="flex justify-end gap-3">
+          <div className="flex flex-wrap justify-end gap-3">
+            <button
+              type="button"
+              onClick={reiniciarFormulario}
+              className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700 transition-colors"
+            >
+              + Nueva Evaluación
+            </button>
             <Link
               href="/reportes/orden-merito"
               className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
