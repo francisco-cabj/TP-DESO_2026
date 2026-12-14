@@ -11,19 +11,14 @@ import java.util.List;
 @Repository
 public interface CandidatoRepository extends JpaRepository<Candidato, Long> {
 
-    @Query("""
-        SELECT c FROM Candidato c
-        WHERE c.eliminado = false
-          AND (:apellido IS NULL OR UPPER(c.apellido) LIKE CONCAT('%', UPPER(:apellido), '%'))
-          AND (:nombre IS NULL OR UPPER(c.nombre) LIKE CONCAT('%', UPPER(:nombre), '%'))
-          AND (:nroCandidato IS NULL OR c.nroCandidato = :nroCandidato)
-        ORDER BY c.apellido ASC, c.nombre ASC
-    """)
-    List<Candidato> buscarActivos(
-            @Param("apellido") String apellido,
-            @Param("nombre") String nombre,
-            @Param("nroCandidato") Long nroCandidato
-    );
+   @Query("SELECT c FROM Candidato c WHERE c.eliminado = false " +
+       "AND (:apellido IS NULL OR UPPER(c.apellido) LIKE CONCAT('%', UPPER(CAST(:apellido AS String)), '%')) " +
+       "AND (:nombre IS NULL OR UPPER(c.nombre) LIKE CONCAT('%', UPPER(CAST(:nombre AS String)), '%')) " +
+       "AND (:nroCandidato IS NULL OR c.nroCandidato = :nroCandidato) " +
+       "ORDER BY c.apellido, c.nombre")
+List<Candidato> buscarActivos(@Param("apellido") String apellido,
+                              @Param("nombre") String nombre,
+                              @Param("nroCandidato") Integer nroCandidato);
 
     List<Candidato> findByNroCandidatoInAndEliminadoFalse(List<Long> nrosCandidatos);
 }
