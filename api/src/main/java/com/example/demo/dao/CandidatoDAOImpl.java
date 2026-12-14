@@ -27,4 +27,17 @@ public List<Candidato> buscarCandidatos(String apellido, String nombre, Long nro
         }
         return candidatoRepository.findByNroCandidatoInAndEliminadoFalse(nrosCandidatos);
     }
+
+    @Override
+    public List<Candidato> buscarExistentesPorNumeros(List<Long> nrosCandidatos) {
+        if (nrosCandidatos == null || nrosCandidatos.isEmpty()) {
+            return List.of();
+        }
+        return candidatoRepository.findAllById(nrosCandidatos);
+    }
+
+    @Override
+    public List<Candidato> guardarTodos(List<Candidato> candidatos) {
+        return candidatoRepository.saveAll(candidatos);
+    }
 }
