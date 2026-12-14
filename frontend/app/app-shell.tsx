@@ -105,6 +105,12 @@ export default function AppShell({ children }: { children: ReactNode }) {
               Puestos
             </Link>
             <Link
+              href="/importarCandidatos"
+              className="px-3 py-1.5 rounded-md text-slate-300 hover:text-white hover:bg-slate-800 transition-colors"
+            >
+              Importar CSV
+            </Link>
+            <Link
               href="/evaluaciones/nueva"
               className="px-3 py-1.5 rounded-md bg-emerald-600/20 text-emerald-300 hover:bg-emerald-600 hover:text-white transition-colors font-medium"
             >

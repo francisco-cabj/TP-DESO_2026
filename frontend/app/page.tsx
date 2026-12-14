@@ -147,6 +147,28 @@ export default function HomePage() {
             </p>
           </div>
         </Link>
+
+        <Link
+          href="/importarCandidatos"
+          className="group bg-white border border-slate-200 rounded-xl p-6 shadow-sm hover:border-blue-400 hover:shadow-md transition-all flex flex-col justify-between"
+        >
+          <div>
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-xs font-mono font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded">
+                CU 006
+              </span>
+              <span className="text-blue-600 text-sm font-medium group-hover:translate-x-0.5 transition-transform">
+                Ingresar →
+              </span>
+            </div>
+            <h2 className="text-lg font-semibold text-slate-900">
+              Importar Candidatos
+            </h2>
+            <p className="mt-1.5 text-sm text-slate-600">
+              Cargá candidatos al sistema desde una plantilla CSV.
+            </p>
+          </div>
+        </Link>
       </section>
     </div>
   );
