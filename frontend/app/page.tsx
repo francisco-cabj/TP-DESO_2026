@@ -147,7 +147,49 @@ export default function HomePage() {
             </p>
           </div>
         </Link>
+          <Link
+          href="/preguntas/nueva"
+          className="group bg-white border border-slate-200 rounded-xl p-6 shadow-sm hover:border-blue-400 hover:shadow-md transition-all flex flex-col justify-between"
+        >
+          <div>
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-xs font-mono font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded">
+                CU 021
+              </span>
+              <span className="text-blue-600 text-sm font-medium group-hover:translate-x-0.5 transition-transform">
+                Ingresar →
+              </span>
+            </div>
+            <h2 className="text-lg font-semibold text-slate-900">
+              Dar de Alta Pregunta
+            </h2>
+            <p className="mt-1.5 text-sm text-slate-600">
+              Registrá una pregunta para un factor de una competencia y ponderá sus opciones de respuesta.
+            </p>
+          </div>
+        </Link>
 
+        <Link
+          href="/opciones-respuesta"
+          className="group bg-white border border-slate-200 rounded-xl p-6 shadow-sm hover:border-blue-400 hover:shadow-md transition-all flex flex-col justify-between"
+        >
+          <div>
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-xs font-mono font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded">
+                CU 024
+              </span>
+              <span className="text-blue-600 text-sm font-medium group-hover:translate-x-0.5 transition-transform">
+                Ingresar →
+              </span>
+            </div>
+            <h2 className="text-lg font-semibold text-slate-900">
+              Opciones de Respuestas
+            </h2>
+            <p className="mt-1.5 text-sm text-slate-600">
+              Definí conjuntos de opciones de respuesta reutilizables para las preguntas.
+            </p>
+          </div>
+        </Link>
         <Link
           href="/importarCandidatos"
           className="group bg-white border border-slate-200 rounded-xl p-6 shadow-sm hover:border-blue-400 hover:shadow-md transition-all flex flex-col justify-between"
