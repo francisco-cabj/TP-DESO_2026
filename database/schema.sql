@@ -54,6 +54,15 @@ CREATE TABLE IF NOT EXISTS consultor (
     tipo_acceso VARCHAR(30) NOT NULL DEFAULT 'CONSULTOR'
 );
 
+-- Auditoría del CU 023. Cada operación conserva la referencia al consultor responsable.
+CREATE TABLE IF NOT EXISTS registro_auditoria (
+    id_registro_auditoria BIGSERIAL PRIMARY KEY,
+    fecha_hora TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    detalle_operacion TEXT NOT NULL CHECK (detalle_operacion ~ '[^[:space:]]'),
+    entidad_afectada TEXT NOT NULL CHECK (entidad_afectada ~ '[^[:space:]]'),
+    id_consultor BIGINT NOT NULL REFERENCES consultor(id_consultor)
+);
+
 CREATE TABLE IF NOT EXISTS candidato (
     nro_candidato BIGINT PRIMARY KEY,
     apellido VARCHAR(100) NOT NULL,
@@ -136,8 +145,8 @@ CREATE TABLE IF NOT EXISTS item_conjunto (
 -- id_conjunto_opciones permite saber si un conjunto está en uso (CU 031).
 CREATE TABLE IF NOT EXISTS pregunta (
     id_pregunta BIGSERIAL PRIMARY KEY,
-    nombre VARCHAR(150) NOT NULL,
-    enunciado VARCHAR(1000) NOT NULL,
+    nombre VARCHAR(150) NOT NULL CHECK (nombre ~ '[^[:space:]]'),
+    enunciado VARCHAR(1000) NOT NULL CHECK (enunciado ~ '[^[:space:]]'),
     descripcion VARCHAR(500),
     tipo VARCHAR(30) NOT NULL DEFAULT 'OPCION_MULTIPLE'
         CHECK (tipo IN ('OPCION_MULTIPLE', 'VERDADERO_FALSO', 'ESCALA')),
@@ -146,12 +155,12 @@ CREATE TABLE IF NOT EXISTS pregunta (
     id_conjunto_opciones BIGINT NOT NULL REFERENCES conjunto_opciones(id_conjunto_opciones)
 );
 
--- La unicidad es por factor (no global) y solo entre preguntas activas.
-CREATE UNIQUE INDEX IF NOT EXISTS ux_pregunta_factor_nombre_activo
-    ON pregunta (id_factor, nombre) WHERE activo;
+-- Misma comparación que en el alta, incluso si se importan datos con otra capitalización.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_pregunta_activa_factor_nombre
+    ON pregunta (id_factor, UPPER(BTRIM(nombre))) WHERE activo;
 
-CREATE UNIQUE INDEX IF NOT EXISTS ux_pregunta_factor_enunciado_activo
-    ON pregunta (id_factor, enunciado) WHERE activo;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_pregunta_activa_factor_enunciado
+    ON pregunta (id_factor, UPPER(BTRIM(enunciado))) WHERE activo;
 
 -- Que los puntajes de una pregunta sumen 10 y que el orden sea consecutivo lo valida
 -- el servicio, porque un CHECK no puede abarcar varias filas.

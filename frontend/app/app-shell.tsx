@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { cerrarSesionConsultor } from "@/lib/api";
 
 function getAuthenticatedSnapshot(): boolean {
   const consultor = localStorage.getItem("consultor");
@@ -37,6 +38,8 @@ function subscribeToStorage(onChange: () => void) {
 export default function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
+  const [cerrandoSesion, setCerrandoSesion] = useState(false);
+  const [errorCierre, setErrorCierre] = useState("");
   const authenticated = useSyncExternalStore(
     subscribeToStorage,
     getAuthenticatedSnapshot,
@@ -62,9 +65,18 @@ export default function AppShell({ children }: { children: ReactNode }) {
     );
   }
 
-  function cerrarSesion() {
-    localStorage.removeItem("consultor");
-    router.replace("/login");
+  async function cerrarSesion() {
+    setCerrandoSesion(true);
+    setErrorCierre("");
+    try {
+      await cerrarSesionConsultor();
+      localStorage.removeItem("consultor");
+      router.replace("/login");
+    } catch {
+      setErrorCierre("No se pudo cerrar la sesión. Volvé a intentarlo.");
+    } finally {
+      setCerrandoSesion(false);
+    }
   }
 
   return (
@@ -105,6 +117,12 @@ export default function AppShell({ children }: { children: ReactNode }) {
               Puestos
             </Link>
             <Link
+              href="/preguntas"
+              className="px-3 py-1.5 rounded-md text-slate-300 hover:text-white hover:bg-slate-800 transition-colors"
+            >
+              Preguntas
+            </Link>
+            <Link
               href="/preguntas/nueva"
               className="px-3 py-1.5 rounded-md text-slate-300 hover:text-white hover:bg-slate-800 transition-colors"
             >
@@ -137,12 +155,18 @@ export default function AppShell({ children }: { children: ReactNode }) {
             <button
               type="button"
               onClick={cerrarSesion}
-              className="px-3 py-1.5 rounded-md text-slate-300 hover:text-white hover:bg-slate-800 transition-colors"
+              disabled={cerrandoSesion}
+              className="px-3 py-1.5 rounded-md text-slate-300 hover:text-white hover:bg-slate-800 transition-colors disabled:opacity-60"
             >
-              Cerrar sesión
+              {cerrandoSesion ? "Cerrando sesión..." : "Cerrar sesión"}
             </button>
           </nav>
         </div>
+        {errorCierre && (
+          <p role="alert" className="max-w-6xl mx-auto px-4 sm:px-6 pb-3 text-sm text-red-200">
+            {errorCierre}
+          </p>
+        )}
       </header>
 
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8">

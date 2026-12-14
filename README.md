@@ -116,6 +116,44 @@ El reporte de cobertura de JaCoCo se genera en `api/target/site/jacoco/index.htm
 
 ---
 
+## Gestión de preguntas (CU 020, CU 022 y CU 023)
+
+En [Gestionar Preguntas](http://localhost:3000/preguntas), seleccioná una fila para habilitar **Modificar** y **Eliminar**. Al cancelar se conservan los filtros, la selección y los resultados.
+
+| CU | Endpoint | Comportamiento |
+| --- | --- | --- |
+| **CU 020** | `GET /api/preguntas?competencia=proy&factor=alcance&nombrePregunta=wbs` | Requiere al menos un filtro. Combina los criterios con AND, admite coincidencias parciales sin distinguir mayúsculas y trata `%` y `_` como texto literal. La pregunta, el factor y la competencia deben estar activos. |
+| **CU 022** | `GET /api/preguntas/{id}` | Devuelve el detalle y las opciones activas ordenadas. |
+| **CU 022** | `PUT /api/preguntas/{id}` | Actualiza nombre, enunciado, descripción, conjunto y ponderaciones. Conserva la competencia, el factor y el tipo. **Volver a preguntas** repite la búsqueda con los mismos filtros. |
+| **CU 023** | `DELETE /api/preguntas/{id}` | Requiere una sesión de consultor. **ELIMINAR** confirma la baja lógica. El mensaje de éxito permanece hasta que se presiona una tecla y luego se actualiza la grilla con los mismos filtros. |
+
+- **Modificación (CU 022).** El nombre y el enunciado son obligatorios, admiten hasta 150 y 1000 caracteres y deben ser únicos entre las demás preguntas activas del factor. La descripción es opcional y admite hasta 500 caracteres. Cada opción del conjunto debe tener un puntaje por `orden` y el total debe sumar 10.
+- **Sesión y auditoría (CU 023).** Para la baja, conservá la cookie de `POST /api/login` y enviá el `DELETE` sin cuerpo. `POST /api/logout` cierra la sesión. La baja marca `pregunta.activo = false` y conserva las opciones. En la misma transacción se guarda la fecha y hora, el detalle, la entidad y el consultor en `registro_auditoria`. Si la base es anterior al CU 023, agregá esa tabla desde [schema.sql](database/schema.sql).
+- **Respuesta del DELETE.** Devuelve `200 OK` con `mensaje`, `400 Bad Request` si la pregunta no está disponible o el ID no es válido, y `401 Unauthorized` si falta la sesión. Los errores se devuelven en `errores`.
+
+### Pruebas de gestión de preguntas
+
+Desde `api`, para ejecutar únicamente [GestorPreguntasTest](api/src/test/java/com/example/demo/service/GestorPreguntasTest.java) y [ServicioAuditoriaTest](api/src/test/java/com/example/demo/service/ServicioAuditoriaTest.java) sin PostgreSQL, usá el siguiente comando.
+
+```bash
+./mvnw test "-Dtest=GestorPreguntasTest,ServicioAuditoriaTest"
+```
+
+### Recorrido manual con los datos iniciales
+
+En una base de prueba recién cargada con [seed.sql](database/seed.sql), ingresá como consultor y limpiá los filtros entre búsquedas independientes.
+
+| Acción | Resultado esperado |
+| --- | --- |
+| Buscar solo con espacios. | Se solicita al menos un criterio. |
+| Buscar `proy` en competencia y después agregar `alcance` en factor. | La grilla pasa de 4 preguntas a 2. |
+| Buscar `WbS` por nombre, modificar el nombre y cancelar. | Se conserva **WBS EN LA DEFINICIÓN DEL ALCANCE** y la selección original. |
+| Cambiar los puntajes de **VERDADERO / FALSO** de 10 y 0 a 8 y 1. | Se informa que la suma es 9. Al corregir a 8 y 2, guardar y volver a abrir, se ven los puntajes actualizados. Restablecé 10 y 0 al terminar. |
+| Crear una pregunta de prueba sin filtros y elegir **NO**. | La grilla busca el nombre creado. |
+| Seleccionar esa pregunta, cancelar la baja y luego confirmarla. | Al cancelar, la fila permanece. Al confirmar y presionar una tecla, deja de aparecer y se mantienen los filtros. |
+
+---
+
 ## División de Módulos y Flujo de Trabajo (Git)
 
 Cada integrante trabaja en su propia rama (`feat/<modulo>`) y abre un Pull Request hacia `main`:

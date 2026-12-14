@@ -17,6 +17,7 @@ public class Pregunta {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_pregunta")
+    @Setter(AccessLevel.NONE)
     private Long id;
 
     @Column(name = "nombre", nullable = false, length = 150)
@@ -37,7 +38,8 @@ public class Pregunta {
     private Boolean activo = true;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "id_factor", nullable = false)
+    @JoinColumn(name = "id_factor", nullable = false, updatable = false)
+    @Setter(AccessLevel.NONE)
     @ToString.Exclude
     @EqualsAndHashCode.Exclude
     private Factor factor;
