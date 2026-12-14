@@ -13,12 +13,12 @@ public class CandidatoDAOImpl implements CandidatoDAO {
 
     private final CandidatoRepository candidatoRepository;
 
-    @Override
-    public List<Candidato> buscarCandidatos(String apellido, String nombre, Long nroCandidato) {
-        String ape = (apellido == null || apellido.isBlank()) ? null : apellido.trim();
-        String nom = (nombre == null || nombre.isBlank()) ? null : nombre.trim();
-        return candidatoRepository.buscarActivos(ape, nom, nroCandidato);
-    }
+   @Override
+public List<Candidato> buscarCandidatos(String apellido, String nombre, Integer nroCandidato) {
+    String filtroApellido = (apellido == null) ? "" : apellido.trim();
+    String filtroNombre = (nombre == null) ? "" : nombre.trim();
+    return candidatoRepository.buscarActivos(filtroApellido, filtroNombre, nroCandidato);
+}
 
     @Override
     public List<Candidato> buscarPorNumeros(List<Long> nrosCandidatos) {
