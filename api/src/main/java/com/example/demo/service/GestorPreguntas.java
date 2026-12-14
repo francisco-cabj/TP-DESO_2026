@@ -2,6 +2,9 @@ package com.example.demo.service;
 
 import com.example.demo.dao.DAOFactory;
 import com.example.demo.dao.PreguntaDAO;
+import com.example.demo.dto.ModificarPreguntaRequestDTO;
+import com.example.demo.dto.OpcionRespuestaDTO;
+import com.example.demo.dto.PreguntaDTO;
 import com.example.demo.dto.PreguntaResumenDTO;
 import com.example.demo.exception.ReglaNegocioException;
 import com.example.demo.model.Competencia;
@@ -19,7 +22,9 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -29,7 +34,7 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 /**
- * Gestión de preguntas, búsquedas del CU 020 y alta del CU 021.
+ * Gestión de preguntas (CU 020), alta (CU 021), modificación (CU 022) y baja lógica (CU 023).
  */
 @Service
 @RequiredArgsConstructor
@@ -42,6 +47,7 @@ public class GestorPreguntas {
     private static final double TOLERANCIA = 0.0001;
 
     private final DAOFactory daoFactory;
+    private final ServicioAuditoria servicioAuditoria;
 
     /**
      * Búsqueda de preguntas activas por competencia, factor y nombre (filtros opcionales).
@@ -74,49 +80,117 @@ public class GestorPreguntas {
     public Pregunta darDeAltaPregunta(Competencia competencia, Factor factor, String nombre, String enunciado,
                                       String descripcion, List<OpcionRespuesta> opciones,
                                       TipoPregunta tipoPregunta, ConjuntoOpciones conjunto) {
-        validarOmisiones(competencia, factor, nombre, enunciado, conjunto, opciones);
-        validarLongitudes(nombre, enunciado, descripcion);
+        validarOmisiones(competencia, factor, nombre, enunciado, conjunto == null ? null : conjunto.getId(), opciones);
+        String nombreMayus = normalizar(nombre);
+        String enunciadoMayus = normalizar(enunciado);
+        String descripcionMayus = esVacio(descripcion) ? null : normalizar(descripcion);
+        validarLongitudes(nombreMayus, enunciadoMayus, descripcionMayus);
 
         Competencia competenciaReal = daoFactory.crearCompetenciaDAO().buscarPorId(competencia.getId()).orElse(null);
         Factor factorReal = daoFactory.crearFactorDAO().obtenerPorId(factor.getId()).orElse(null);
         ConjuntoOpciones conjuntoReal = daoFactory.crearOpcionRespuestaDAO().obtenerPorId(conjunto.getId()).orElse(null);
         validarReferencias(competenciaReal, factorReal, conjuntoReal);
-
         validarPonderaciones(opciones, conjuntoReal);
-
-        String nombreMayus = normalizar(nombre);
-        String enunciadoMayus = normalizar(enunciado);
-        validarPreguntaNoExistente(factorReal.getId(), nombreMayus, enunciadoMayus);
+        validarDuplicados(factorReal.getId(), nombreMayus, enunciadoMayus, null);
 
         Pregunta pregunta = Pregunta.builder()
                 .nombre(nombreMayus)
                 .enunciado(enunciadoMayus)
-                .descripcion(descripcion == null || descripcion.isBlank() ? null : normalizar(descripcion))
+                .descripcion(descripcionMayus)
                 .tipo(tipoPregunta == null ? TipoPregunta.OPCION_MULTIPLE : tipoPregunta)
                 .activo(true)
                 .factor(factorReal)
                 .conjuntoOpciones(conjuntoReal)
                 .build();
 
-        Map<Integer, String> textoPorOrden = conjuntoReal.getItems().stream()
-                .collect(Collectors.toMap(ItemConjunto::getOrden, ItemConjunto::getDescripcion));
-        opciones.stream()
-                .sorted(Comparator.comparing(OpcionRespuesta::getOrden))
-                .map(o -> OpcionRespuesta.builder()
-                        .orden(o.getOrden())
-                        .puntaje(o.getPuntaje())
-                        .texto(textoPorOrden.get(o.getOrden()))
-                        .activo(true)
-                        .build())
-                .forEach(pregunta::agregarOpcion);
-
+        sincronizarOpciones(pregunta, opciones);
         daoFactory.crearPreguntaDAO().crearPregunta(pregunta);
         return pregunta;
     }
 
+    /** CU 022. El factor, la competencia y el tipo se conservan de la pregunta original. */
+    @Transactional
+    public PreguntaDTO modificarPregunta(Long idPregunta, ModificarPreguntaRequestDTO datos) {
+        Pregunta pregunta = obtenerPreguntaActiva(idPregunta);
+        if (datos == null) {
+            throw new ReglaNegocioException("Debe ingresar los datos de la pregunta.");
+        }
+
+        Factor factor = pregunta.getFactor();
+        Competencia competencia = factor.getCompetencia();
+        List<OpcionRespuesta> opciones = datos.getPonderaciones() == null ? List.of()
+                : datos.getPonderaciones().stream()
+                        .map(p -> p == null ? null : OpcionRespuesta.builder()
+                                .orden(p.getOrden()).puntaje(p.getPuntaje()).build())
+                        .toList();
+        validarOmisiones(competencia, factor, datos.getNombre(), datos.getEnunciado(),
+                datos.getIdConjuntoOpciones(), opciones);
+
+        String nombre = normalizar(datos.getNombre());
+        String enunciado = normalizar(datos.getEnunciado());
+        String descripcion = esVacio(datos.getDescripcion()) ? null : normalizar(datos.getDescripcion());
+        validarLongitudes(nombre, enunciado, descripcion);
+
+        ConjuntoOpciones conjunto = daoFactory.crearOpcionRespuestaDAO()
+                .obtenerPorId(datos.getIdConjuntoOpciones()).orElse(null);
+        validarReferencias(competencia, factor, conjunto);
+        validarPonderaciones(opciones, conjunto);
+        validarDuplicados(factor.getId(), nombre, enunciado, idPregunta);
+
+        pregunta.setNombre(nombre);
+        pregunta.setEnunciado(enunciado);
+        pregunta.setDescripcion(descripcion);
+        pregunta.setConjuntoOpciones(conjunto);
+        sincronizarOpciones(pregunta, opciones);
+        daoFactory.crearPreguntaDAO().modificarPregunta(pregunta);
+        return toDTO(pregunta);
+    }
+
+    /** CU 023. Registra la baja lógica y devuelve el nombre para el mensaje de confirmación. */
+    @Transactional
+    public String darDeBajaPregunta(Long idPregunta, String usuario) {
+        if (esVacio(usuario)) {
+            throw new ReglaNegocioException("Debe indicar el usuario responsable de la operación.");
+        }
+
+        Pregunta pregunta = obtenerPreguntaActiva(idPregunta);
+        daoFactory.crearPreguntaDAO().eliminarPregunta(idPregunta);
+
+        String detalle = "Baja de la pregunta '%s' (ID %d)".formatted(pregunta.getNombre(), idPregunta);
+        servicioAuditoria.registrarAuditoria(detalle, "Pregunta", usuario);
+        return pregunta.getNombre();
+    }
+
+    /** Reutiliza cada posición activa para evitar dos opciones con el mismo orden al guardar. */
+    private void sincronizarOpciones(Pregunta pregunta, List<OpcionRespuesta> ponderaciones) {
+        Map<Integer, Double> puntajes = ponderaciones.stream()
+                .collect(Collectors.toMap(OpcionRespuesta::getOrden, OpcionRespuesta::getPuntaje));
+        Map<Integer, OpcionRespuesta> activas = new HashMap<>();
+        for (OpcionRespuesta opcion : pregunta.getOpciones()) {
+            if (Boolean.TRUE.equals(opcion.getActivo())) {
+                activas.put(opcion.getOrden(), opcion);
+            }
+        }
+
+        List<ItemConjunto> items = pregunta.getConjuntoOpciones().getItems().stream()
+                .sorted(Comparator.comparing(ItemConjunto::getOrden))
+                .toList();
+        for (ItemConjunto item : items) {
+            OpcionRespuesta opcion = activas.remove(item.getOrden());
+            if (opcion == null) {
+                opcion = OpcionRespuesta.builder().orden(item.getOrden()).activo(true).build();
+                pregunta.agregarOpcion(opcion);
+            }
+            opcion.setTexto(item.getDescripcion());
+            opcion.setPuntaje(puntajes.get(item.getOrden()));
+        }
+        // Si el nuevo conjunto es más corto, se conservan las filas sobrantes como bajas lógicas.
+        activas.values().forEach(opcion -> opcion.setActivo(false));
+    }
+
     /** Flujo 2.A: junta todas las omisiones. */
     private void validarOmisiones(Competencia competencia, Factor factor, String nombre, String enunciado,
-                                  ConjuntoOpciones conjunto, List<OpcionRespuesta> opciones) {
+                                  Long idConjunto, List<OpcionRespuesta> opciones) {
         List<String> omisiones = new ArrayList<>();
         if (competencia == null || competencia.getId() == null) {
             omisiones.add("El campo Competencia es obligatorio.");
@@ -130,7 +204,7 @@ public class GestorPreguntas {
         if (esVacio(enunciado)) {
             omisiones.add("El campo Pregunta es obligatorio.");
         }
-        if (conjunto == null || conjunto.getId() == null) {
+        if (idConjunto == null) {
             omisiones.add("El campo Opción de Respuesta es obligatorio.");
         } else if (opciones == null || opciones.isEmpty()) {
             omisiones.add("Debe cargar las ponderaciones de las opciones de respuesta.");
@@ -151,16 +225,16 @@ public class GestorPreguntas {
         }
     }
 
-    /** Flujo 2.B: longitudes máximas del esquema, medidas sobre el texto sin espacios de los extremos. */
+    /** Flujo 2.B: se controla el texto normalizado que se va a guardar. */
     private void validarLongitudes(String nombre, String enunciado, String descripcion) {
         List<String> excesos = new ArrayList<>();
-        if (nombre.trim().length() > MAX_NOMBRE) {
+        if (nombre.length() > MAX_NOMBRE) {
             excesos.add("El campo Nombre de Pregunta no puede superar los " + MAX_NOMBRE + " caracteres.");
         }
-        if (enunciado.trim().length() > MAX_ENUNCIADO) {
+        if (enunciado.length() > MAX_ENUNCIADO) {
             excesos.add("El campo Pregunta no puede superar los " + MAX_ENUNCIADO + " caracteres.");
         }
-        if (descripcion != null && descripcion.trim().length() > MAX_DESCRIPCION) {
+        if (descripcion != null && descripcion.length() > MAX_DESCRIPCION) {
             excesos.add("El campo Descripción no puede superar los " + MAX_DESCRIPCION + " caracteres.");
         }
         if (!excesos.isEmpty()) {
@@ -215,10 +289,14 @@ public class GestorPreguntas {
             throw new ReglaNegocioException(errores);
         }
 
-        IntStream.range(0, opciones.size())
-                .filter(i -> !puntajeValido(opciones.get(i).getPuntaje()))
-                .forEach(i -> errores.add("El puntaje de la opción " + opciones.get(i).getOrden()
-                        + " debe ser un número mayor o igual a 0."));
+        for (OpcionRespuesta opcion : opciones) {
+            double puntaje = opcion.getPuntaje();
+            if (!Double.isFinite(puntaje) || puntaje < 0) {
+                errores.add("El puntaje de la opción " + opcion.getOrden() + " debe ser un número mayor o igual a 0.");
+            } else if (puntaje > PUNTAJE_TOTAL) {
+                errores.add("El puntaje de la opción " + opcion.getOrden() + " no puede superar los 10 puntos.");
+            }
+        }
         if (!errores.isEmpty()) {
             throw new ReglaNegocioException(errores);
         }
@@ -230,14 +308,20 @@ public class GestorPreguntas {
         }
     }
 
-    /** Flujo 2.C: la pregunta ya existe en el factor (se informan las validaciones no superadas). */
-    private void validarPreguntaNoExistente(Long idFactor, String nombre, String enunciado) {
+    /** Flujo 2.C. En el alta se consideran todas las activas y en la edición se excluye la actual. */
+    private void validarDuplicados(Long idFactor, String nombre, String enunciado, Long idExcluir) {
         PreguntaDAO dao = daoFactory.crearPreguntaDAO();
+        boolean nombreRepetido = idExcluir == null
+                ? dao.existePorNombreEnFactor(idFactor, nombre)
+                : dao.existeOtraConNombreEnFactor(idFactor, nombre, idExcluir);
+        boolean enunciadoRepetido = idExcluir == null
+                ? dao.existePorEnunciadoEnFactor(idFactor, enunciado)
+                : dao.existeOtraConEnunciadoEnFactor(idFactor, enunciado, idExcluir);
         List<String> errores = new ArrayList<>();
-        if (dao.existePorNombreEnFactor(idFactor, nombre)) {
+        if (nombreRepetido) {
             errores.add("El nombre de pregunta '" + nombre + "' ya existe para la competencia y el factor seleccionados.");
         }
-        if (dao.existePorEnunciadoEnFactor(idFactor, enunciado)) {
+        if (enunciadoRepetido) {
             errores.add("El enunciado de la pregunta ya existe para la competencia y el factor seleccionados.");
         }
         if (!errores.isEmpty()) {
@@ -250,16 +334,12 @@ public class GestorPreguntas {
         return BigDecimal.valueOf(valor).setScale(4, RoundingMode.HALF_UP).stripTrailingZeros().toPlainString();
     }
 
-    private boolean puntajeValido(Double puntaje) {
-        return Double.isFinite(puntaje) && puntaje >= 0;
-    }
-
     private boolean esVacio(String texto) {
         return texto == null || texto.isBlank();
     }
 
     private String normalizar(String texto) {
-        return texto.trim().toUpperCase();
+        return texto.trim().toUpperCase(Locale.ROOT);
     }
 
     /** CU 020. Busca las preguntas para la grilla con al menos un criterio. */
@@ -292,6 +372,56 @@ public class GestorPreguntas {
                 .enunciado(pregunta.getEnunciado())
                 .nombreFactor(factor.getNombre())
                 .nombreCompetencia(factor.getCompetencia().getNombre())
+                .build();
+    }
+
+    /** CU 022. Carga los datos actuales del formulario dentro de la transacción de lectura. */
+    @Transactional(readOnly = true)
+    public PreguntaDTO obtenerPreguntaPorId(Long idPregunta) {
+        return toDTO(obtenerPreguntaActiva(idPregunta));
+    }
+
+    private Pregunta obtenerPreguntaActiva(Long idPregunta) {
+        if (idPregunta == null || idPregunta <= 0) {
+            throw new ReglaNegocioException("Debe seleccionar una pregunta válida.");
+        }
+
+        // La pregunta debe seguir disponible con los mismos criterios que en la grilla del CU 020.
+        return daoFactory.crearPreguntaDAO().obtenerPorId(idPregunta)
+                .filter(p -> Boolean.TRUE.equals(p.getActivo()))
+                .filter(p -> Boolean.TRUE.equals(p.getFactor().getActivo()))
+                .filter(p -> Boolean.TRUE.equals(p.getFactor().getCompetencia().getActivo()))
+                .orElseThrow(() -> new ReglaNegocioException("La pregunta seleccionada no existe o está inactiva."));
+    }
+
+    private PreguntaDTO toDTO(Pregunta pregunta) {
+        Factor factor = pregunta.getFactor();
+        Competencia competencia = factor.getCompetencia();
+        ConjuntoOpciones conjunto = pregunta.getConjuntoOpciones();
+        List<OpcionRespuestaDTO> opciones = pregunta.getOpciones().stream()
+                .filter(opcion -> Boolean.TRUE.equals(opcion.getActivo()))
+                .sorted(Comparator.comparing(OpcionRespuesta::getOrden))
+                .map(opcion -> OpcionRespuestaDTO.builder()
+                        .id(opcion.getId())
+                        .texto(opcion.getTexto())
+                        .puntaje(opcion.getPuntaje())
+                        .orden(opcion.getOrden())
+                        .build())
+                .toList();
+
+        return PreguntaDTO.builder()
+                .id(pregunta.getId())
+                .nombre(pregunta.getNombre())
+                .enunciado(pregunta.getEnunciado())
+                .descripcion(pregunta.getDescripcion())
+                .tipo(pregunta.getTipo().name())
+                .idCompetencia(competencia.getId())
+                .nombreCompetencia(competencia.getNombre())
+                .idFactor(factor.getId())
+                .nombreFactor(factor.getNombre())
+                .idConjuntoOpciones(conjunto.getId())
+                .nombreConjuntoOpciones(conjunto.getNombre())
+                .opciones(opciones)
                 .build();
     }
 }

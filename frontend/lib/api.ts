@@ -189,15 +189,31 @@ export interface ConsultorAutenticadoDTO {
   tipoAcceso: string;
 }
 
+async function fetchConSesion(ruta: string, opciones: RequestInit = {}): Promise<Response> {
+  const res = await fetch(`${API_BASE_URL}${ruta}`, { ...opciones, credentials: "include" });
+  if (res.status === 401 && typeof window !== "undefined") {
+    window.localStorage.removeItem("consultor");
+    // El navegador solo notifica el cambio de localStorage a las demás pestañas.
+    window.dispatchEvent(new StorageEvent("storage", { key: "consultor" }));
+  }
+  return res;
+}
+
 export async function iniciarSesionConsultor(
   payload: ConsultorLoginDTO
 ): Promise<ConsultorAutenticadoDTO> {
-  const res = await fetch(`${API_BASE_URL}/login`, {
+  const res = await fetchConSesion("/login", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
   });
   return handleResponse<ConsultorAutenticadoDTO>(res);
+}
+
+export async function cerrarSesionConsultor(): Promise<void> {
+  const res = await fetchConSesion("/logout", { method: "POST" });
+  // El cierre correcto devuelve 204 sin cuerpo.
+  if (!res.ok) await handleResponse<void>(res);
 }
 
 async function handleResponse<T>(res: Response): Promise<T> {
@@ -504,14 +520,14 @@ export async function listarFactoresPorCompetencia(idCompetencia: number): Promi
   const params = new URLSearchParams();
   params.set("idCompetencia", String(idCompetencia));
 
-  const res = await fetch(`${API_BASE_URL}/preguntas/factores?${params.toString()}`, {
+  const res = await fetchConSesion(`/preguntas/factores?${params.toString()}`, {
     cache: "no-store",
   });
   return handleResponse<FactorDTO[]>(res);
 }
 
 export async function crearPregunta(payload: AltaPreguntaRequestDTO): Promise<AltaPreguntaResponse> {
-  const res = await fetch(`${API_BASE_URL}/preguntas`, {
+  const res = await fetchConSesion("/preguntas", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
@@ -541,8 +557,49 @@ export async function buscarPreguntas(filtros: FiltrosPregunta = {}): Promise<Pr
     throw new ApiError(["Debe ingresar al menos un criterio de búsqueda."]);
   }
 
-  const res = await fetch(`${API_BASE_URL}/preguntas?${params.toString()}`, {
+  const res = await fetchConSesion(`/preguntas?${params.toString()}`, {
     cache: "no-store",
   });
   return handleResponse<PreguntaResumenDTO[]>(res);
+}
+
+// --- CU 022: Modificar pregunta ---
+
+export interface ModificarPreguntaRequestDTO {
+  nombre: string;
+  enunciado: string;
+  descripcion?: string | null;
+  idConjuntoOpciones: number | null;
+  ponderaciones: AltaPreguntaRequestDTO["ponderaciones"];
+}
+
+export type ModificarPreguntaResponse = AltaPreguntaResponse;
+
+export async function obtenerPreguntaPorId(idPregunta: number): Promise<PreguntaDTO> {
+  const res = await fetchConSesion(`/preguntas/${idPregunta}`, { cache: "no-store" });
+  return handleResponse<PreguntaDTO>(res);
+}
+
+export async function modificarPregunta(
+  idPregunta: number,
+  datos: ModificarPreguntaRequestDTO
+): Promise<ModificarPreguntaResponse> {
+  const { nombre, enunciado, descripcion, idConjuntoOpciones, ponderaciones } = datos;
+  const res = await fetchConSesion(`/preguntas/${idPregunta}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ nombre, enunciado, descripcion, idConjuntoOpciones, ponderaciones }),
+  });
+  return handleResponse<ModificarPreguntaResponse>(res);
+}
+
+// --- CU 023: Dar de baja una pregunta ---
+
+export interface EliminarPreguntaResponse {
+  mensaje: string;
+}
+
+export async function eliminarPregunta(idPregunta: number): Promise<EliminarPreguntaResponse> {
+  const res = await fetchConSesion(`/preguntas/${idPregunta}`, { method: "DELETE" });
+  return handleResponse<EliminarPreguntaResponse>(res);
 }

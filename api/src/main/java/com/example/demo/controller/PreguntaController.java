@@ -1,7 +1,9 @@
 package com.example.demo.controller;
 
 import com.example.demo.dto.AltaPreguntaRequestDTO;
+import com.example.demo.dto.ConsultorAutenticadoDTO;
 import com.example.demo.dto.FactorDTO;
+import com.example.demo.dto.ModificarPreguntaRequestDTO;
 import com.example.demo.dto.OpcionRespuestaDTO;
 import com.example.demo.dto.PreguntaDTO;
 import com.example.demo.dto.PreguntaResumenDTO;
@@ -26,7 +28,7 @@ import java.util.stream.Collectors;
 @RestController
 @RequestMapping("/api/preguntas")
 @RequiredArgsConstructor
-@CrossOrigin(origins = "http://localhost:3000")
+@CrossOrigin(origins = "http://localhost:3000", allowCredentials = "true")
 public class PreguntaController {
 
     private final GestorPreguntas gestorPreguntas;
@@ -42,6 +44,41 @@ public class PreguntaController {
                 competencia, factor, nombrePregunta
         );
         return ResponseEntity.ok(preguntas);
+    }
+
+    /** CU 022. Recupera la pregunta seleccionada para completar el formulario. */
+    @GetMapping("/{id}")
+    public ResponseEntity<PreguntaDTO> obtenerPreguntaPorId(@PathVariable("id") Long id) {
+        return ResponseEntity.ok(gestorPreguntas.obtenerPreguntaPorId(id));
+    }
+
+    /** CU 022. Guarda los cambios de la pregunta identificada por la URL. */
+    @PutMapping("/{id}")
+    public ResponseEntity<Map<String, Object>> modificarPregunta(
+            @PathVariable("id") Long id, @RequestBody ModificarPreguntaRequestDTO datos) {
+        PreguntaDTO modificada = gestorPreguntas.modificarPregunta(id, datos);
+        return ResponseEntity.ok(Map.of(
+                "mensaje", "La operación ha culminado con éxito",
+                "pregunta", modificada
+        ));
+    }
+
+    /** CU 023. La baja se atribuye al consultor autenticado en la sesión del servidor. */
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Map<String, Object>> eliminarPregunta(
+            @PathVariable("id") Long id,
+            @SessionAttribute(name = LoginController.CONSULTOR_AUTENTICADO, required = false)
+            ConsultorAutenticadoDTO consultor) {
+        if (consultor == null || consultor.getUsuario() == null || consultor.getUsuario().isBlank()) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of(
+                    "errores", List.of("Debe iniciar sesión para eliminar una pregunta.")
+            ));
+        }
+
+        String nombre = gestorPreguntas.darDeBajaPregunta(id, consultor.getUsuario());
+        return ResponseEntity.ok(Map.of(
+                "mensaje", "Los datos de la pregunta " + nombre + " han sido eliminados del sistema."
+        ));
     }
 
     @ExceptionHandler(ReglaNegocioException.class)

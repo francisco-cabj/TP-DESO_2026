@@ -85,6 +85,16 @@ public class PreguntaDAOImpl implements PreguntaDAO {
     }
 
     @Override
+    public boolean existeOtraConNombreEnFactor(Long idFactor, String nombre, Long idPregunta) {
+        return preguntaRepository.existeOtraConNombreEnFactor(idFactor, nombre, idPregunta);
+    }
+
+    @Override
+    public boolean existeOtraConEnunciadoEnFactor(Long idFactor, String enunciado, Long idPregunta) {
+        return preguntaRepository.existeOtraConEnunciadoEnFactor(idFactor, enunciado, idPregunta);
+    }
+
+    @Override
     public List<Pregunta> buscarPreguntaPorTexto(String competencia, String factor, String nombrePregunta) {
         return preguntaRepository.buscarPreguntaPorTexto(competencia, factor, nombrePregunta);
     }

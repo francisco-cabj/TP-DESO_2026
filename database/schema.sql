@@ -54,6 +54,15 @@ CREATE TABLE IF NOT EXISTS consultor (
     tipo_acceso VARCHAR(30) NOT NULL DEFAULT 'CONSULTOR'
 );
 
+-- Auditoría del CU 023. Cada operación conserva la referencia al consultor responsable.
+CREATE TABLE IF NOT EXISTS registro_auditoria (
+    id_registro_auditoria BIGSERIAL PRIMARY KEY,
+    fecha_hora TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    detalle_operacion TEXT NOT NULL CHECK (detalle_operacion ~ '[^[:space:]]'),
+    entidad_afectada TEXT NOT NULL CHECK (entidad_afectada ~ '[^[:space:]]'),
+    id_consultor BIGINT NOT NULL REFERENCES consultor(id_consultor)
+);
+
 CREATE TABLE IF NOT EXISTS candidato (
     nro_candidato BIGINT PRIMARY KEY,
     apellido VARCHAR(100) NOT NULL,

@@ -21,6 +21,12 @@ public interface PreguntaDAO {
     boolean existePorNombreEnFactor(Long idFactor, String nombre);
     boolean existePorEnunciadoEnFactor(Long idFactor, String enunciado);
 
+    /** CU 022. Indica si otra pregunta activa del mismo factor tiene ese nombre. */
+    boolean existeOtraConNombreEnFactor(Long idFactor, String nombre, Long idPregunta);
+
+    /** CU 022. Indica si otra pregunta activa del mismo factor tiene ese enunciado. */
+    boolean existeOtraConEnunciadoEnFactor(Long idFactor, String enunciado, Long idPregunta);
+
     /** Busca preguntas activas por coincidencia parcial de los nombres (CU 020). */
     List<Pregunta> buscarPreguntaPorTexto(String competencia, String factor, String nombrePregunta);
 }

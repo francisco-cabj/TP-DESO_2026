@@ -1,10 +1,14 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useRef, useState, type SubmitEvent } from "react";
+import { DialogoConfirmacion } from "../../components/DialogoConfirmacion";
+import { MensajesError } from "../../components/MensajesError";
 import { ReiniciarAlSalir } from "../../components/ReiniciarAlSalir";
+import { buscarPreguntas, eliminarPregunta, type FiltrosPregunta, type PreguntaResumenDTO } from "../../lib/api";
+import { obtenerErrores } from "../../lib/formulario";
+import { FormularioModificarPregunta } from "./FormularioModificarPregunta";
 import { FormularioAltaPregunta } from "./nueva/FormularioAltaPregunta";
-import { useRef, useState, type SubmitEvent } from "react";
-import { ApiError, buscarPreguntas, type FiltrosPregunta, type PreguntaResumenDTO } from "../../lib/api";
 
 const campos = [
   { clave: "competencia", titulo: "Competencia", ejemplo: "Gestión de proyectos" },
@@ -18,13 +22,29 @@ type Consulta =
   | { estado: "error"; errores: string[] }
   | { estado: "completa"; preguntas: PreguntaResumenDTO[] };
 
+type Baja =
+  | { estado: "confirmacion"; pregunta: PreguntaResumenDTO }
+  | { estado: "eliminando" }
+  | { estado: "eliminada"; mensaje: string }
+  | { estado: "error"; errores: string[] };
+
 function GestionarPreguntas() {
-  const [enAlta, setEnAlta] = useState(false);
+  const [vista, setVista] = useState<"listado" | "alta" | "modificacion">("listado");
   const [filtros, setFiltros] = useState<FiltrosPregunta>({});
   const [consulta, setConsulta] = useState<Consulta>({ estado: "inicial" });
   const [idSeleccionado, setIdSeleccionado] = useState<number | null>(null);
+  const [baja, setBaja] = useState<Baja | null>(null);
   const ultimaBusqueda = useRef(0);
   const primerCampo = useRef<HTMLInputElement>(null);
+  const avisoBaja = useRef<HTMLDialogElement>(null);
+  const mostrarAviso = baja !== null && baja.estado !== "confirmacion";
+
+  useEffect(() => {
+    const aviso = avisoBaja.current;
+    if (!aviso || !mostrarAviso) return;
+    aviso.showModal();
+    return () => aviso.close();
+  }, [mostrarAviso]);
 
   function cambiarFiltros(nuevosFiltros: FiltrosPregunta) {
     // Una respuesta pendiente ya no corresponde a los filtros que se muestran.
@@ -45,7 +65,7 @@ function GestionarPreguntas() {
   }
 
   function volverDelAlta(ultimoNombreCreado: string | null) {
-    setEnAlta(false);
+    setVista("listado");
     if (!ultimoNombreCreado) return;
 
     // El CU 020 también permite dar de alta antes de la primera búsqueda.
@@ -53,6 +73,32 @@ function GestionarPreguntas() {
     const criterios = hayCriterios ? filtros : { nombrePregunta: ultimoNombreCreado };
     setFiltros(criterios);
     void consultar(criterios);
+  }
+
+  function volverDeModificacion(modificada: boolean) {
+    setVista("listado");
+    if (modificada) void consultar(filtros);
+  }
+
+  function solicitarBaja() {
+    if (consulta.estado !== "completa" || baja !== null) return;
+    const pregunta = consulta.preguntas.find((p) => p.id === idSeleccionado);
+    if (pregunta) setBaja({ estado: "confirmacion", pregunta });
+  }
+
+  async function confirmarBaja() {
+    if (baja?.estado !== "confirmacion") return;
+    setBaja({ estado: "eliminando" });
+    try {
+      const { mensaje } = await eliminarPregunta(baja.pregunta.id);
+      setBaja({ estado: "eliminada", mensaje });
+    } catch (error) {
+      const errores = obtenerErrores(
+        error,
+        "No se pudo conectar con el servidor. Volvé a buscar la pregunta para verificar su estado.",
+      );
+      setBaja({ estado: "error", errores });
+    }
   }
 
   async function consultar(criterios: FiltrosPregunta) {
@@ -67,15 +113,17 @@ function GestionarPreguntas() {
       }
     } catch (error) {
       if (numeroBusqueda !== ultimaBusqueda.current) return;
-      const errores = error instanceof ApiError
-        ? error.errores
-        : ["No se pudo conectar con el servidor. Volvé a intentar la búsqueda."];
+      const errores = obtenerErrores(error, "No se pudo conectar con el servidor. Volvé a intentar la búsqueda.");
       setConsulta({ estado: "error", errores });
     }
   }
 
-  if (enAlta) {
+  if (vista === "alta") {
     return <FormularioAltaPregunta onSalir={volverDelAlta} />;
+  }
+
+  if (vista === "modificacion" && idSeleccionado !== null) {
+    return <FormularioModificarPregunta idPregunta={idSeleccionado} onSalir={volverDeModificacion} />;
   }
 
   return (
@@ -159,28 +207,34 @@ function GestionarPreguntas() {
               )}
             </h2>
             {consulta.estado === "completa" && consulta.preguntas.length > 0 && (
-              <p className="mt-1 text-xs text-slate-600">Seleccioná una fila para ver el enunciado completo.</p>
+              <p className="mt-1 text-xs text-slate-600">Seleccioná una fila para ver el enunciado completo, modificar o eliminar la pregunta.</p>
             )}
           </div>
-          <div role="group" aria-label="Acciones de pregunta" aria-describedby="acciones-pendientes" className="flex flex-wrap gap-2">
+          <div role="group" aria-label="Acciones de pregunta" className="flex flex-wrap gap-2">
             <button
               type="button"
               disabled={consulta.estado === "cargando"}
-              onClick={() => setEnAlta(true)}
+              onClick={() => setVista("alta")}
               className="rounded-lg bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
             >
               Nuevo
             </button>
-            {["Modificar", "Eliminar"].map((accion) => (
-              <button
-                key={accion}
-                type="button"
-                disabled
-                className="cursor-not-allowed rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-500"
-              >
-                {accion}
-              </button>
-            ))}
+            <button
+              type="button"
+              disabled={idSeleccionado === null}
+              onClick={() => setVista("modificacion")}
+              className="rounded-lg border border-blue-600 bg-white px-3 py-1.5 text-sm font-medium text-blue-700 enabled:hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              Modificar
+            </button>
+            <button
+              type="button"
+              disabled={idSeleccionado === null}
+              onClick={solicitarBaja}
+              className="rounded-lg border border-red-600 bg-white px-3 py-1.5 text-sm font-medium text-red-700 enabled:hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              Eliminar
+            </button>
           </div>
         </div>
 
@@ -248,11 +302,57 @@ function GestionarPreguntas() {
             </tbody>
           </table>
         )}
-
-        <p id="acciones-pendientes" className="border-t border-slate-100 px-5 py-3 text-xs text-slate-500">
-          La modificación y la baja de preguntas todavía no están disponibles.
-        </p>
       </section>
+
+      <DialogoConfirmacion
+        abierto={baja?.estado === "confirmacion"}
+        variante="eliminacion"
+        mensaje={
+          baja?.estado === "confirmacion"
+            ? `Los datos de la pregunta ${baja.pregunta.nombre} serán eliminados del sistema`
+            : ""
+        }
+        onSi={confirmarBaja}
+        onNo={() => setBaja(null)}
+      />
+
+      <dialog
+        ref={avisoBaja}
+        aria-label="Baja de pregunta"
+        onCancel={(evento) => {
+          evento.preventDefault();
+          if (baja?.estado === "error") setBaja(null);
+        }}
+        onKeyDown={(evento) => {
+          if (baja?.estado !== "eliminada") return;
+          evento.preventDefault();
+          // Mantener Enter al confirmar no debe cerrar el mensaje de éxito.
+          if (evento.repeat) return;
+          setBaja(null);
+          void consultar(filtros);
+        }}
+        className="m-auto w-full max-w-md space-y-4 rounded-xl border border-slate-200 bg-white p-6 text-sm text-slate-900 shadow-xl backdrop:bg-slate-900/50"
+      >
+        {baja?.estado === "eliminando" && <p role="status">Eliminando pregunta…</p>}
+        {baja?.estado === "eliminada" && (
+          <div role="status" className="space-y-3">
+            <p className="wrap-anywhere font-medium text-emerald-800">{baja.mensaje}</p>
+            <p className="text-slate-600">Presioná cualquier tecla para continuar.</p>
+          </div>
+        )}
+        {baja?.estado === "error" && (
+          <>
+            <MensajesError errores={baja.errores} titulo="No se pudo completar la baja" />
+            <button
+              type="button"
+              onClick={() => setBaja(null)}
+              className="rounded-lg bg-slate-900 px-4 py-2 font-medium text-white hover:bg-slate-800"
+            >
+              Volver a preguntas
+            </button>
+          </>
+        )}
+      </dialog>
     </div>
   );
 }

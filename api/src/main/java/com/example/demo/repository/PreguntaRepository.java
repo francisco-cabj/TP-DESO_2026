@@ -42,6 +42,30 @@ public interface PreguntaRepository extends JpaRepository<Pregunta, Long> {
     boolean existsByFactorIdAndEnunciadoIgnoreCaseAndActivoTrue(
             @Param("idFactor") Long idFactor, @Param("enunciado") String enunciado);
 
+    /** CU 022. Permite conservar el nombre de la pregunta que se está modificando. */
+    @Query("""
+           SELECT COUNT(p) > 0 FROM Pregunta p
+           WHERE p.factor.id = :idFactor AND p.activo = true
+             AND p.id <> :idPregunta
+             AND UPPER(TRIM(p.nombre)) = UPPER(TRIM(:nombre))
+           """)
+    boolean existeOtraConNombreEnFactor(
+            @Param("idFactor") Long idFactor,
+            @Param("nombre") String nombre,
+            @Param("idPregunta") Long idPregunta);
+
+    /** CU 022. Valida el enunciado por separado para identificar el campo duplicado. */
+    @Query("""
+           SELECT COUNT(p) > 0 FROM Pregunta p
+           WHERE p.factor.id = :idFactor AND p.activo = true
+             AND p.id <> :idPregunta
+             AND UPPER(TRIM(p.enunciado)) = UPPER(TRIM(:enunciado))
+           """)
+    boolean existeOtraConEnunciadoEnFactor(
+            @Param("idFactor") Long idFactor,
+            @Param("enunciado") String enunciado,
+            @Param("idPregunta") Long idPregunta);
+
     /** Los ids usan 0 como "sin filtro" para evitar parámetros null sin tipo en PostgreSQL. */
     @Query("""
            SELECT p FROM Pregunta p
