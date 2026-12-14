@@ -148,8 +148,6 @@ export default function HomePage() {
           </div>
         </Link>
           <Link
-
-        <Link
           href="/preguntas"
           className="group bg-white border border-slate-200 rounded-xl p-6 shadow-sm hover:border-blue-400 hover:shadow-md transition-all flex flex-col justify-between"
         >
