@@ -18,7 +18,7 @@ public interface CandidatoRepository extends JpaRepository<Candidato, Long> {
        "ORDER BY c.apellido, c.nombre")
 List<Candidato> buscarActivos(@Param("apellido") String apellido,
                               @Param("nombre") String nombre,
-                              @Param("nroCandidato") Integer nroCandidato);
+                              @Param("nroCandidato") Long nroCandidato);
 
     List<Candidato> findByNroCandidatoInAndEliminadoFalse(List<Long> nrosCandidatos);
 }
