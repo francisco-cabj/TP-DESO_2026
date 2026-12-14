@@ -70,7 +70,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
   return (
     <>
       <header className="bg-slate-900 text-white shadow-sm border-b border-slate-800">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 min-h-16 py-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <Link href="/" className="flex items-center gap-2.5">
             <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-blue-600 font-bold text-sm tracking-tight">
               CH

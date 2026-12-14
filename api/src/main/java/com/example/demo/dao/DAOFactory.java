@@ -13,6 +13,7 @@ public class DAOFactory {
     private final EvaluacionDAO evaluacionDAO;
     private final CuestionarioDAO cuestionarioDAO;
     private final CandidatoDAO candidatoDAO;
+    private final OpcionRespuestaDAO opcionRespuestaDAO;
     private final PreguntaDAO preguntaDAO;
     private final ConsultorDAO consultorDAO;
 
@@ -38,6 +39,10 @@ public class DAOFactory {
 
     public CandidatoDAO crearCandidatoDAO() {
         return candidatoDAO;
+    }
+
+    public OpcionRespuestaDAO crearOpcionRespuestaDAO() {
+        return opcionRespuestaDAO;
     }
 
     public PreguntaDAO crearPreguntaDAO() {
