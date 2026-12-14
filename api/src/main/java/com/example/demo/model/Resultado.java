@@ -34,7 +34,7 @@ public class Resultado {
     @EqualsAndHashCode.Exclude
     private Cuestionario cuestionario;
 
-    @OneToMany(mappedBy = "resultado", fetch = FetchType.EAGER)
+    @OneToMany(mappedBy = "resultado", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     @Builder.Default
     @ToString.Exclude
     @EqualsAndHashCode.Exclude

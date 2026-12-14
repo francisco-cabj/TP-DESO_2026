@@ -1,6 +1,7 @@
 package com.example.demo.repository;
 
 import com.example.demo.model.ConjuntoOpciones;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -13,9 +14,9 @@ public interface ConjuntoOpcionesRepository extends JpaRepository<ConjuntoOpcion
 
     boolean existsByNombreIgnoreCaseAndActivoTrue(String nombre);
 
+    @EntityGraph(attributePaths = "items")
     @Query("""
            SELECT DISTINCT c FROM ConjuntoOpciones c
-           LEFT JOIN FETCH c.items
            WHERE c.activo = true
              AND LOWER(c.nombre) LIKE LOWER(CONCAT('%', :nombre, '%'))
            ORDER BY c.nombre ASC

@@ -1,6 +1,7 @@
  "use client";
 
 import { FormEvent, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ApiError, iniciarSesionConsultor } from "@/lib/api";
 
@@ -73,6 +74,18 @@ export default function LoginPage() {
         >
           {cargando ? "Accediendo..." : "Acceder"}
         </button>
+
+        <div className="border-t border-zinc-200 pt-5 dark:border-zinc-800">
+          <p className="mb-3 text-center text-sm text-zinc-600 dark:text-zinc-400">
+            ¿Vas a realizar una evaluación?
+          </p>
+          <Link
+            href="/cuestionario"
+            className="block rounded-full border border-zinc-300 px-5 py-3 text-center font-medium text-zinc-800 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-100 dark:hover:bg-zinc-900"
+          >
+            Ingresar como candidato
+          </Link>
+        </div>
       </form>
     </main>
   );

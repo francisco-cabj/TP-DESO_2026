@@ -47,12 +47,12 @@ export default function AppShell({ children }: { children: ReactNode }) {
   );
 
   useEffect(() => {
-    if (pathname !== "/login" && authenticated === false) {
+    if (pathname !== "/login" && pathname !== "/cuestionario" && authenticated === false) {
       router.replace("/login");
     }
   }, [authenticated, pathname, router]);
 
-  if (pathname === "/login") return children;
+  if (pathname === "/login" || pathname === "/cuestionario") return children;
 
   if (authenticated !== true) {
     return (

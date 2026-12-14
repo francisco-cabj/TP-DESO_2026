@@ -90,6 +90,7 @@ CREATE TABLE IF NOT EXISTS cuestionario (
     id_cuestionario BIGSERIAL PRIMARY KEY,
     cant_preguntas_por_factor INTEGER NOT NULL DEFAULT 2,
     cant_preguntas_por_bloque INTEGER NOT NULL DEFAULT 5,
+    bloque_actual INTEGER NOT NULL DEFAULT 1,
     fecha_inicio TIMESTAMP,
     fecha_fin TIMESTAMP,
     ultimo_ingreso TIMESTAMP,
@@ -100,6 +101,9 @@ CREATE TABLE IF NOT EXISTS cuestionario (
     id_evaluacion BIGINT NOT NULL REFERENCES evaluacion(id_evaluacion),
     nro_candidato BIGINT NOT NULL REFERENCES candidato(nro_candidato)
 );
+
+ALTER TABLE cuestionario
+    ADD COLUMN IF NOT EXISTS bloque_actual INTEGER NOT NULL DEFAULT 1;
 
 CREATE TABLE IF NOT EXISTS resultado (
     id_resultado BIGSERIAL PRIMARY KEY,
@@ -176,3 +180,13 @@ CREATE TABLE IF NOT EXISTS opcion_respuesta (
 -- Parcial: al reemplazar las opciones de una pregunta (CU 022), las dadas de baja no bloquean el orden.
 CREATE UNIQUE INDEX IF NOT EXISTS ux_opcion_respuesta_pregunta_orden_activo
     ON opcion_respuesta (id_pregunta, orden) WHERE activo;
+
+CREATE TABLE IF NOT EXISTS respuesta_cuestionario (
+    id_respuesta_cuestionario BIGSERIAL PRIMARY KEY,
+    id_cuestionario BIGINT NOT NULL REFERENCES cuestionario(id_cuestionario) ON DELETE CASCADE,
+    id_pregunta BIGINT NOT NULL REFERENCES pregunta(id_pregunta),
+    numero INTEGER NOT NULL CHECK (numero > 0),
+    id_opcion_respuesta BIGINT REFERENCES opcion_respuesta(id_opcion_respuesta),
+    UNIQUE (id_cuestionario, id_pregunta),
+    UNIQUE (id_cuestionario, numero)
+);

@@ -7,6 +7,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface CuestionarioRepository extends JpaRepository<Cuestionario, Long> {
@@ -34,4 +35,14 @@ public interface CuestionarioRepository extends JpaRepository<Cuestionario, Long
     List<Cuestionario> findByCandidatoNroCandidatoIn(List<Long> nrosCandidatos);
 
     boolean existsByClaveIngresoAndEstadoIn(String claveIngreso, List<String> estados);
+
+    @Query("""
+        SELECT DISTINCT c FROM Cuestionario c
+        JOIN FETCH c.evaluacion e
+        JOIN FETCH e.puesto p
+        LEFT JOIN FETCH p.competenciasRequeridas cr
+        LEFT JOIN FETCH cr.competencia
+        WHERE UPPER(c.claveIngreso) = UPPER(:clave)
+    """)
+    Optional<Cuestionario> findByClaveIngresoWithEvaluacion(@Param("clave") String clave);
 }

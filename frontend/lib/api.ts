@@ -237,6 +237,80 @@ async function handleResponse<T>(res: Response): Promise<T> {
   return res.json() as Promise<T>;
 }
 
+// --- Endpoints CU 026 (Cuestionario del candidato) ---
+
+export interface OpcionCuestionarioDTO {
+  id: number;
+  texto: string;
+}
+
+export interface PreguntaCuestionarioDTO {
+  id: number;
+  numero: number;
+  enunciado: string;
+  opcionSeleccionadaId: number | null;
+  opciones: OpcionCuestionarioDTO[];
+}
+
+export interface BloqueCuestionarioDTO {
+  cuestionarioId: number;
+  bloqueActual: number;
+  totalBloques: number;
+  segundosRestantes: number;
+  retomado: boolean;
+  preguntas: PreguntaCuestionarioDTO[];
+}
+
+export interface RespuestaPreguntaDTO {
+  preguntaId: number;
+  opcionId: number | null;
+}
+
+async function postCuestionario<T>(ruta: string, payload: unknown): Promise<T> {
+  const res = await fetch(`${API_BASE_URL}${ruta}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  return handleResponse<T>(res);
+}
+
+export const cuestionarioApi = {
+  validarClave: (claveAcceso: string) =>
+    postCuestionario<BloqueCuestionarioDTO>("/cuestionarios/validar-clave", { claveAcceso }),
+
+  iniciar: (claveAcceso: string) =>
+    postCuestionario<BloqueCuestionarioDTO>("/cuestionarios/iniciar", { claveAcceso }),
+
+  siguienteBloque: (
+    claveAcceso: string,
+    numeroBloque: number,
+    respuestas: RespuestaPreguntaDTO[]
+  ) =>
+    postCuestionario<BloqueCuestionarioDTO>("/cuestionarios/siguiente-bloque", {
+      claveAcceso,
+      numeroBloque,
+      respuestas,
+    }),
+
+  async guardarParcial(
+    claveAcceso: string,
+    numeroBloque: number,
+    respuestas: RespuestaPreguntaDTO[],
+    tiempoAgotado = false
+  ): Promise<void> {
+    const res = await fetch(
+      `${API_BASE_URL}/cuestionarios/guardar-parcial?tiempoAgotado=${tiempoAgotado}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ claveAcceso, numeroBloque, respuestas }),
+      }
+    );
+    if (!res.ok) await handleResponse<void>(res);
+  },
+};
+
 // --- Endpoints CU 008 y CU 009 ---
 
 export async function buscarPuestos(filtros?: {

@@ -2,6 +2,20 @@
 -- Datos iniciales (Seed) - Capital Humano
 -- =============================================================================
 
+ALTER TABLE cuestionario
+    ADD COLUMN IF NOT EXISTS bloque_actual INTEGER NOT NULL DEFAULT 1;
+
+-- Compatibilidad con bases existentes cuyo schema.sql no creó esta tabla.
+CREATE TABLE IF NOT EXISTS conjunto_opciones (
+    id_conjunto_opciones BIGSERIAL PRIMARY KEY,
+    nombre VARCHAR(150) NOT NULL,
+    descripcion VARCHAR(500) NOT NULL,
+    activo BOOLEAN NOT NULL DEFAULT TRUE
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS ux_conjunto_opciones_nombre_activo
+    ON conjunto_opciones (nombre) WHERE activo;
+
 INSERT INTO competencia (codigo, nombre, descripcion, activo, tipo, tecnologia, comportamiento)
 VALUES
     ('COMP-001', 'GESTIÓN DE PROYECTOS', 'COMPETENCIA TÉCNICA PARA PLANIFICACIÓN Y CONTROL DE PROYECTOS TIC', TRUE, 'TECNICA', 'METODOLOGÍAS ÁGILES Y PREDICTIVAS', NULL),
@@ -24,6 +38,16 @@ ON CONFLICT (nombre) DO NOTHING;
 INSERT INTO competencia (codigo, nombre, descripcion, activo, tipo, tecnologia, comportamiento)
 VALUES
     ('COMP-003', 'DESARROLLO BACKEND JAVA', 'DISEÑO Y CONSTRUCCIÓN DE APIS REST CON SPRING BOOT Y SQL', TRUE, 'TECNICA', 'JAVA / SPRING BOOT', NULL)
+ON CONFLICT (nombre) DO NOTHING;
+
+INSERT INTO factor (nombre, descripcion, nro_orden, activo, id_competencia)
+VALUES (
+    'JAVA Y PERSISTENCIA',
+    'USO DE COLECCIONES, MANEJO DE EXCEPCIONES Y PERSISTENCIA EN JAVA',
+    1,
+    TRUE,
+    (SELECT id_competencia FROM competencia WHERE nombre = 'DESARROLLO BACKEND JAVA')
+)
 ON CONFLICT (nombre) DO NOTHING;
 
 INSERT INTO empresa (nombre)
@@ -170,7 +194,13 @@ WITH iniciales (factor, nombre, enunciado, descripcion, tipo, conjunto, puntajes
          'SE EVALÚA LA RESPONSABILIDAD SOBRE LOS RESULTADOS COLECTIVOS.', 'ESCALA', 'ESCALA DE FRECUENCIA', ARRAY[0, 2, 3, 5]),
         ('COMPROMISO', 'PARTICIPACIÓN EN PROYECTOS ESTRATÉGICOS',
          '¿SE OFRECE PARA PARTICIPAR EN PROYECTOS ESTRATÉGICOS DE LA ORGANIZACIÓN?',
-         NULL, 'OPCION_MULTIPLE', 'SI / NO', ARRAY[10, 0])
+         NULL, 'OPCION_MULTIPLE', 'SI / NO', ARRAY[10, 0]),
+        ('JAVA Y PERSISTENCIA', 'USO DE COLECCIONES JAVA',
+         '¿UNA LISTA DE JAVA PUEDE CONTENER ELEMENTOS DUPLICADOS?',
+         'SE EVALÚA EL CONOCIMIENTO DE LAS COLECCIONES BÁSICAS DE JAVA.', 'VERDADERO_FALSO', 'VERDADERO / FALSO', ARRAY[10, 0]),
+        ('JAVA Y PERSISTENCIA', 'MANEJO DE EXCEPCIONES JAVA',
+         '¿EL BLOQUE FINALLY SE EJECUTA DESPUÉS DE UN BLOQUE TRY CON EXCEPCIÓN?',
+         'SE EVALÚA EL CONOCIMIENTO DEL MANEJO DE EXCEPCIONES EN JAVA.', 'VERDADERO_FALSO', 'VERDADERO / FALSO', ARRAY[10, 0])
 ), datos AS (
     SELECT i.*, f.id_factor, c.id_conjunto_opciones
     FROM iniciales i
@@ -194,3 +224,13 @@ SELECT item.descripcion, item.orden, d.puntajes[item.orden], n.id_pregunta
 FROM nuevas n
 JOIN datos d ON d.id_factor = n.id_factor AND d.nombre = n.nombre
 JOIN item_conjunto item ON item.id_conjunto_opciones = n.id_conjunto_opciones;
+
+CREATE TABLE IF NOT EXISTS respuesta_cuestionario (
+    id_respuesta_cuestionario BIGSERIAL PRIMARY KEY,
+    id_cuestionario BIGINT NOT NULL REFERENCES cuestionario(id_cuestionario) ON DELETE CASCADE,
+    id_pregunta BIGINT NOT NULL REFERENCES pregunta(id_pregunta),
+    numero INTEGER NOT NULL CHECK (numero > 0),
+    id_opcion_respuesta BIGINT REFERENCES opcion_respuesta(id_opcion_respuesta),
+    UNIQUE (id_cuestionario, id_pregunta),
+    UNIQUE (id_cuestionario, numero)
+);

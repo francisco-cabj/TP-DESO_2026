@@ -28,6 +28,10 @@ public class Cuestionario {
     @Builder.Default
     private Integer cantPreguntasPorBloque = 5;
 
+    @Column(name = "bloque_actual", nullable = false)
+    @Builder.Default
+    private Integer bloqueActual = 1;
+
     @Column(name = "fecha_inicio")
     private LocalDateTime fechaInicio;
 

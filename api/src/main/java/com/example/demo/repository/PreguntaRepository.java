@@ -1,6 +1,7 @@
 package com.example.demo.repository;
 
 import com.example.demo.model.Pregunta;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -25,6 +26,17 @@ public interface PreguntaRepository extends JpaRepository<Pregunta, Long> {
            WHERE f.id = :idFactor AND p.activo = true AND f.activo = true AND c.activo = true
            """)
     long countByFactorIdAndActivoTrue(@Param("idFactor") Long idFactor);
+
+    @EntityGraph(attributePaths = {"factor", "factor.competencia", "opciones"})
+    @Query("""
+           SELECT DISTINCT p FROM Pregunta p
+           WHERE p.activo = true
+             AND p.factor.activo = true
+             AND p.factor.competencia.activo = true
+             AND p.factor.competencia.id IN :competenciaIds
+           ORDER BY p.factor.nroOrden, p.factor.id, p.id
+           """)
+    List<Pregunta> findCuestionarioQuestions(@Param("competenciaIds") List<Long> competenciaIds);
 
     @Query("""
            SELECT COUNT(p) > 0 FROM Pregunta p

@@ -1,19 +1,19 @@
 package com.example.demo.dao;
 
-import com.example.demo.model.Candidato;
-import com.example.demo.repository.CandidatoRepository;
-import lombok.RequiredArgsConstructor;
+import java.util.List;
+
 import org.springframework.stereotype.Component;
 
-import java.util.List;
+import com.example.demo.model.Candidato;
+import com.example.demo.repository.CandidatoRepository;
+
+import lombok.RequiredArgsConstructor;
 
 @Component
 @RequiredArgsConstructor
 public class CandidatoDAOImpl implements CandidatoDAO {
-
-    private final CandidatoRepository candidatoRepository;
-
-   @Override
+private final CandidatoRepository candidatoRepository;
+@Override
 public List<Candidato> buscarCandidatos(String apellido, String nombre, Long nroCandidato) {
     String filtroApellido = (apellido == null) ? "" : apellido.trim();
     String filtroNombre = (nombre == null) ? "" : nombre.trim();
